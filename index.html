@@ -1525,13 +1525,13 @@ function theMoc(x) {
   if (!bos.length) return `<div class="the" id="theMoc">${dsDau}<h3>Mốc giai đoạn</h3>${adm ? `<p class="nho" style="margin:-6px 0 10px">Chọn bộ mốc cho công trình này. Một công trình gắn được nhiều bộ, mỗi bộ ghi dấu KTC hay dấu công ty khác. Tên các mốc sửa ở mục Mẫu & quy trình.</p>${them}` : '<div class="rong nho">Chưa gắn mốc giai đoạn</div>'}</div>`;
   return `<div class="the" id="theMoc">${dsDau}<h3><span>Mốc giai đoạn${bos.length > 1 ? ` <span class="chip">${bos.length} bộ</span>` : ''}</span></h3>` + bos.map((b, bi) => {
     const l = lopMoc(b.moc);
-    return `<div class="bomoc"${bi ? ' style="border-top:1px solid #eaecf0;margin-top:14px;padding-top:14px"' : ''}><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-weight:600">${esc(b.loai)}</b><span class="tag ${b.dau ? 't-vang' : 't-xam'}">${b.dau ? 'dấu ' + esc(b.dau) : 'dấu KTC'}</span></span>${adm ? `<a class="nho" href="javascript:void 0" onclick="$('#mocSua${bi}').classList.toggle('an')">Sửa bộ</a>` : ''}</div>
+    return `<div class="bomoc"${bi ? ' style="border-top:1px solid #eaecf0;margin-top:14px;padding-top:14px"' : ''}><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-weight:600">${esc(b.loai)}</b><span class="tag ${b.dau ? 't-vang' : 't-xam'}">${b.dau ? 'dấu ' + esc(b.dau) : 'dấu KTC'}</span>${khungMSC(b.moc)}</span>${adm ? `<a class="nho" href="javascript:void 0" onclick="$('#mocSua${bi}').classList.toggle('an')">Sửa bộ</a>` : ''}</div>
       ${adm ? `<div id="mocSua${bi}" class="an" style="margin:10px 0"><div class="hang" style="align-items:flex-end"><div><label>Dấu (để trống là KTC)</label><input id="mocDau${bi}" list="dsDau" value="${esc(b.dau)}" placeholder="Tên công ty"></div><button class="nut phu" style="flex:none" onclick="suaDauBo('${x.ma}',${bi})">Lưu dấu</button></div>
         ${conLai.length ? `<div class="hang" style="margin-top:8px">${chon('mocDoi' + bi, conLai)}<button class="nut phu" style="flex:none" onclick="doiBo('${x.ma}',${bi})">Đổi sang bộ này</button></div>` : ''}
         <p style="margin:8px 0 0"><button class="nut phu" onclick="goBo('${x.ma}',${bi})">Gỡ bộ mốc này</button></p></div>` : ''}
       ${adm && b.khac_mau ? `<p class="nho" style="margin:8px 0;color:var(--cam)">Bộ mốc này khác mẫu hiện tại. <button class="nut phu" style="padding:3px 9px" onclick="capNhatTheoMau('${x.ma}',${bi})">Cập nhật theo mẫu</button></p>` : ''}${adm && b.het_mau ? '<p class="nho" style="margin:8px 0">Bộ mẫu này đã bị xóa, công trình giữ mốc của mình.</p>' : ''}
       ${mocThanh(b.moc)}<div class="nho" style="margin-bottom:8px">${duBaoChu(b.du_bao)}</div>
-      ${b.moc.map((m, i) => `<div class="dong"${x.sua_moc ? ` onclick="moMoc('${x.ma}',${bi},${m.thu_tu})"` : ' style="cursor:default"'}><div style="display:flex;gap:10px;align-items:center;min-width:0"><span class="sott ${l[i]}">${m.xong ? '✓' : m.thu_tu}</span><div class="chinh"><b>${esc(m.moc)}</b>${m.ghi_chu ? `<div class="nho">${esc(m.ghi_chu)}</div>` : ''}</div></div>
+      ${b.moc.map((m, i) => `<div class="dong"${x.sua_moc ? ` onclick="moMoc('${x.ma}',${bi},${m.thu_tu})"` : ' style="cursor:default"'}><div style="display:flex;gap:10px;align-items:center;min-width:0"><span class="sott ${l[i]}">${m.xong ? '✓' : m.thu_tu}</span><div class="chinh"><b>${mocHien(m.moc)}</b>${(q => q ? `<div class="nho" style="color:var(--phu)">${q}</div>` : '')(qtMoc(b.loai, m.moc))}${m.ghi_chu ? `<div class="nho">${esc(m.ghi_chu)}</div>` : ''}</div></div>
       <span style="display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end">${m.xong ? (/^Suy ra/.test(m.ghi_chu) ? '<span class="tag t-xam">đã qua (suy ra)</span>' : `<span class="tag t-xong">xong ${ngayNgan(m.xong)}</span>`) : ''}${m.han ? `<span class="tag ${!m.xong && l[i] === 't' ? 't-huy' : 't-xam'}">hạn ${ngayNgan(m.han)}</span>` : (m.xong ? '' : l[i] === 'q' ? '<span class="nho">chưa có căn cứ</span>' : '<span class="nho">chưa có hạn</span>')}</span></div>`).join('')}</div>`;
   }).join('') + them + `<p class="nho" style="margin:8px 0 0">${x.sua_moc ? 'Bấm vào một mốc để ghi ngày xong' + (adm ? ', đặt hạn.' : '.') : ''}${bos[0].du_bao && bos[0].du_bao.cach ? ' Dự báo: ' + esc(bos[0].du_bao.cach) : ''}</p></div>`;
 }
@@ -1684,9 +1684,9 @@ TRANG['#/mau'] = async nd => {
   nd.innerHTML = tieuDe('Mẫu & quy trình', 'Đường dẫn tới bộ mẫu hồ sơ trên Drive và các bộ mốc giai đoạn', adm ? `<button class="nut vang" style="flex:none" onclick="$('#mqForm').classList.toggle('an')">+ Thêm mẫu</button>` : '') +
     (adm ? `<div class="the an" id="mqForm"><h3>Thêm đường dẫn mẫu</h3><div class="hang"><div style="flex:2"><label>Tên mẫu</label><input id="mqTen" placeholder="VD: Mẫu báo cáo thẩm tra"></div><div><label>Nhóm</label><input id="mqNhom" placeholder="VD: Thẩm tra" list="mqDS"><datalist id="mqDS">${Object.keys(nhom).map(n => `<option value="${esc(n)}">`).join('')}</datalist></div></div>
       <label>Đường dẫn Drive</label><input id="mqLink" placeholder="https://drive.google.com/…"><label>Ghi chú</label><input id="mqGC"><p style="margin:12px 0 0"><button class="nut" onclick="luuMQ()">Lưu</button></p></div>` : '') +
-    theQTCTX() + '<div class="hai"><div>' + (Object.keys(nhom).map(n => `<div class="the"><h3>${esc(n)}</h3>${nhom[n].map(m => `<div class="dong"${m.link ? ` onclick="window.open('${esc(m.link)}','_blank','noopener')"` : ' style="cursor:default"'}><div class="chinh"><b style="font-weight:500">${esc(m.ten)}</b>${m.ghi_chu ? `<div class="nho">${esc(m.ghi_chu)}</div>` : ''}</div><span style="display:flex;gap:8px;align-items:center;flex:none">${m.link ? ic('mo', 'width:16px;height:16px;color:var(--phu)') : ''}${adm ? `<button class="nut phu" style="padding:4px 9px" onclick="event.stopPropagation();boMQ('${m.ma}')" aria-label="Bỏ mẫu này">✕</button>` : ''}</span></div>`).join('')}</div>`).join('') || '<div class="the rong">Chưa có mẫu nào</div>') +
+    (adm && khungThieu(d).length ? `<div class="the" style="border-color:var(--vang)"><p style="margin:0">📢 ${khungThieu(d).length} bộ mốc chưa có đủ khung mốc văn bản đăng muasamcong (KHLCNT, KQ chọn thầu, thông tin hợp đồng, KHLCNT thi công). <button class="nut vang" style="padding:4px 10px" onclick="apKhungMSC()">Cập nhật khung</button></p></div>` : '') + '<div class="hai"><div>' + (Object.keys(nhom).map(n => `<div class="the"><h3>${esc(n)}</h3>${nhom[n].map(m => `<div class="dong"${m.link ? ` onclick="window.open('${esc(m.link)}','_blank','noopener')"` : ' style="cursor:default"'}><div class="chinh"><b style="font-weight:500">${esc(m.ten)}</b>${m.ghi_chu ? `<div class="nho">${esc(m.ghi_chu)}</div>` : ''}</div><span style="display:flex;gap:8px;align-items:center;flex:none">${m.link ? ic('mo', 'width:16px;height:16px;color:var(--phu)') : ''}${adm ? `<button class="nut phu" style="padding:4px 9px" onclick="event.stopPropagation();boMQ('${m.ma}')" aria-label="Bỏ mẫu này">✕</button>` : ''}</span></div>`).join('')}</div>`).join('') || '<div class="the rong">Chưa có mẫu nào</div>') +
     '<p class="nho">Mở được thư mục hay không tùy quyền Drive của từng người.</p></div><div>' +
-    Object.keys(d.moc).map((l, i) => `<div class="the"><h3><span>Bộ mốc: ${esc(l)}</span>${adm ? `<a class="nho" href="javascript:void 0" onclick="$('#mmF${i}').classList.toggle('an')">Sửa</a>` : ''}</h3>${adm ? `<p class="nho" style="margin:-6px 0 6px">${(d.dung || {})[l] ? `Đang dùng ở ${d.dung[l]} công trình` : 'Chưa công trình nào dùng'}</p>${((d.lech || {})[l] || []).length ? `<p class="nho" style="margin:0 0 8px;color:var(--cam)">${d.lech[l].length} công trình đang làm còn mốc cũ: ${d.lech[l].map(m => `<a href="#/ct?ma=${m}">${esc(m.slice(-3))}</a>`).join(', ')} <button class="nut phu" style="padding:3px 9px" onclick="apMauMoc(${i})">Cập nhật theo mẫu</button></p>` : ''}` : ''}<ol style="margin:0;padding-left:20px">${d.moc[l].map(m => `<li style="padding:2px 0">${mocHien(m)}</li>`).join('')}</ol>
+    Object.keys(d.moc).map((l, i) => `<div class="the"><h3><span>Bộ mốc: ${esc(l)}</span>${adm ? `<a class="nho" href="javascript:void 0" onclick="$('#mmF${i}').classList.toggle('an')">Sửa</a>` : ''}</h3>${adm ? `<p class="nho" style="margin:-6px 0 6px">${(d.dung || {})[l] ? `Đang dùng ở ${d.dung[l]} công trình` : 'Chưa công trình nào dùng'}</p>${((d.lech || {})[l] || []).length ? `<p class="nho" style="margin:0 0 8px;color:var(--cam)">${d.lech[l].length} công trình đang làm còn mốc cũ: ${d.lech[l].map(m => `<a href="#/ct?ma=${m}">${esc(m.slice(-3))}</a>`).join(', ')} <button class="nut phu" style="padding:3px 9px" onclick="apMauMoc(${i})">Cập nhật theo mẫu</button></p>` : ''}` : ''}${loaiCTX(l) >= 0 ? `<p class="nho" style="margin:0 0 8px">${esc(QT_LOAI[loaiCTX(l)].tom)}</p>` : ''}<ol style="margin:0;padding-left:20px">${d.moc[l].map(m => { const q = qtMoc(l, m); return `<li style="padding:2px 0">${mocHien(m)}${q ? `<div class="nho">${q}</div>` : ''}</li>`; }).join('')}</ol>
       ${adm ? `<div id="mmF${i}" class="an" style="margin-top:10px"><label>Tên bộ mốc</label><input id="mmN${i}" value="${esc(l)}"><label>Mỗi dòng một mốc, theo thứ tự</label><textarea id="mmT${i}" rows="${d.moc[l].length + 1}">${esc(d.moc[l].join('\n'))}</textarea><p style="margin:8px 0 0"><button class="nut" onclick="luuMauMoc(${i})">Lưu bộ mốc</button> <button class="nut phu" onclick="xoaMauMoc(${i})">Xóa bộ mốc</button></p><p class="nho" style="margin:6px 0 0">Lưu là các công trình đang làm dùng bộ này tự cập nhật theo, giữ ngày xong, hạn, ghi chú của mốc trùng hoặc gần trùng tên. Mốc bỏ đi mà đã có ngày xong hoặc ghi chú thì công trình đó giữ mốc cũ, app báo tên để anh xử lý. Công trình đã xong giữ mốc cũ (vào công trình bấm "Cập nhật theo mẫu" nếu cần). Xóa bộ thì công trình đang dùng vẫn giữ mốc của mình.</p></div>` : ''}</div>`).join('') +
     (adm ? `<div class="the"><h3><span>Thêm bộ mốc</span><a class="nho" href="javascript:void 0" onclick="$('#mmMoi').classList.toggle('an')">Mở</a></h3><div id="mmMoi" class="an"><label>Tên bộ mốc</label><input id="mmMoiTen" placeholder="VD: Giám sát thi công"><label>Mỗi dòng một mốc, theo thứ tự</label><textarea id="mmMoiDS" rows="6"></textarea><p style="margin:8px 0 0"><button class="nut" onclick="themMauMoc()">Thêm bộ mốc</button></p></div></div>` : '') + '</div></div>';
 };
@@ -1731,8 +1731,8 @@ function themMauMoc() {
   ghiRoiTai('luuMauMoc', { loai: '', ten, ds }, '', 'Đã thêm bộ mốc').catch(() => {});
 }
 
-/* ---------- 0.7.20: 3 quy trình chi thường xuyên (NĐ 138/2024), anh Khuê chốt 30/11/2026 ---------- */
-// 📢 = phải đăng muasamcong. Cột: [bước, A (< 500tr), B (500tr – < 15 tỷ), C (≥ 15 tỷ)]; dòng một phần tử là tên giai đoạn
+/* ---------- 0.7.21: quy trình hiện ngay trong bộ mốc; mốc văn bản đăng muasamcong là khung của mọi bộ mốc dự án dùng vốn nhà nước (anh Khuê 03/12/2026) ---------- */
+// Quy trình chi thường xuyên (NĐ 138/2024), anh Khuê chốt 30/11/2026. 📢 = phải đăng muasamcong. Cột: [bước, A (< 500tr), B (500tr – < 15 tỷ), C (≥ 15 tỷ)]; dòng một phần tử là tên giai đoạn
 const QT_CTX = [
   ['I. CHUẨN BỊ'],
   ['Đề xuất nhu cầu', 'Tờ trình + sơ bộ kinh phí', 'Tờ trình + báo cáo hiện trạng, quy mô', 'Báo cáo đề xuất đầy đủ (sự cần thiết, quy mô, kinh phí, nguồn)'],
@@ -1769,41 +1769,74 @@ const QT_CTX = [
   ['Bảo hành, bàn giao', '6–12 tháng', '12 tháng', '12–24 tháng']
 ];
 const QT_LOAI = [
-  { ten: 'A. Dưới 500 triệu', vd: 'VD: sửa mái trường 400tr', tom: 'Chỉ lập dự toán, thủ trưởng đơn vị duyệt, chỉ định thầu rút gọn; đăng muasamcong 4 lần (KHLCNT + KQ cho tư vấn và thi công).' },
-  { ten: 'B. 500 triệu – dưới 15 tỷ', vd: 'VD: cải tạo trụ sở 3 tỷ', tom: 'Lập BCKTKT, cơ quan chuyên môn XD thẩm định; gói thi công vượt hạn mức chỉ định thầu (~2 tỷ) phải chào hàng/đấu thầu, thêm đăng TBMT, HSMT.' },
-  { ten: 'C. Từ 15 tỷ', vd: 'VD: xây mới khối nhà 20 tỷ', tom: 'Lập dự án (BCNCKT) + TK cơ sở, rồi TK BVTC (2 bước thiết kế); đấu thầu rộng rãi là mặc định, đăng đủ mọi mốc đấu thầu.' }
-];
-// Bộ mốc theo dõi phần việc tư vấn của KTC (tên mốc giữ chữ khóa để app tự cập nhật theo văn bản và thư muasamcong)
-const QT_BO = [
-  { ten: 'Chi thường xuyên dưới 500 triệu', ds: ['Tờ trình đề xuất nhu cầu', 'Chấp thuận chủ trương, giao nhiệm vụ', 'Bố trí kinh phí trong dự toán năm', 'Kế hoạch lựa chọn nhà thầu tư vấn (đăng muasamcong)', 'Chỉ định thầu rút gọn (đăng KQ muasamcong)', 'Hợp đồng tư vấn', 'Kiểm tra hiện trạng', 'Lập dự toán, bản vẽ sửa chữa', 'Phê duyệt dự toán', 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán'] },
-  { ten: 'Chi thường xuyên 500 triệu - dưới 15 tỷ', ds: ['Tờ trình đề xuất nhu cầu, báo cáo hiện trạng', 'Chấp thuận chủ trương, giao chủ đầu tư', 'Bố trí kinh phí, duyệt dự toán chuẩn bị', 'Kế hoạch lựa chọn nhà thầu tư vấn (đăng muasamcong)', 'Chỉ định thầu tư vấn (đăng KQ muasamcong)', 'Hợp đồng tư vấn', 'Nhiệm vụ khảo sát, thiết kế', 'Khảo sát', 'Lập hồ sơ BCKTKT (thiết kế BVTC, dự toán)', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán'] },
-  { ten: 'Chi thường xuyên từ 15 tỷ', ds: ['Báo cáo đề xuất nhu cầu (sự cần thiết, quy mô, kinh phí, nguồn)', 'Chấp thuận chủ trương, ý kiến cơ quan tài chính', 'Bố trí kinh phí, duyệt dự toán chuẩn bị', 'Kế hoạch lựa chọn nhà thầu tư vấn (đăng muasamcong)', 'Chỉ định thầu hoặc chào hàng tư vấn (đăng TBMT, KQ muasamcong)', 'Hợp đồng tư vấn', 'Nhiệm vụ khảo sát, thiết kế', 'Khảo sát', 'Lập dự án (BCNCKT), thiết kế cơ sở', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', 'Lập TK BVTC - dự toán', 'TK BVTC - dự toán: thẩm tra, thẩm định, phê duyệt', 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán'] }
+  { ten: 'A. Dưới 500 triệu', tom: 'Chỉ lập dự toán, thủ trưởng đơn vị duyệt, chỉ định thầu rút gọn; đăng muasamcong 4 lần (KHLCNT + KQ cho tư vấn và thi công).' },
+  { ten: 'B. 500 triệu – dưới 15 tỷ', tom: 'Lập BCKTKT, cơ quan chuyên môn XD thẩm định; gói thi công vượt hạn mức chỉ định thầu (~2 tỷ) phải chào hàng/đấu thầu, thêm đăng TBMT, HSMT.' },
+  { ten: 'C. Từ 15 tỷ', tom: 'Lập dự án (BCNCKT) + TK cơ sở, rồi TK BVTC (2 bước thiết kế); đấu thầu rộng rãi là mặc định, đăng đủ mọi mốc đấu thầu.' }
 ];
 const QT_MAU = { ten: 'Hồ sơ thiết kế chi thường xuyên (mẫu tờ trình đề xuất nhu cầu…)', nhom: 'Chi thường xuyên', link: 'https://drive.google.com/drive/folders/1XD8pe26srXHulSPlOO7M05cFfuh8HKhx', ghi_chu: 'Thư mục 2.3. HS THIẾT KẾ CHI TX (MẪU)' };
-let QT_CHON = 0;
-const mscHien = s => esc(s).replace(/📢/g, '<span class="chip" style="background:var(--vangnhat);color:#7a5a00">📢 muasamcong</span>');
-const mocHien = m => /muasamcong/i.test(m) ? esc(m.replace(/\s*\((đăng [^)]*muasamcong)\)/i, '')) + ' <span class="chip" style="background:var(--vangnhat);color:#7a5a00" title="' + esc((m.match(/\((đăng [^)]*)\)/i) || [, 'đăng muasamcong'])[1]) + '">📢</span>' : esc(m);
-function theQTCTX() {
-  const i = QT_CHON, l = QT_LOAI[i], d = CACHE.mau || {}, adm = ME.vai === 'admin';
-  const thieu = QT_BO.filter(b => !(d.moc || {})[b.ten]).length + ((d.mau || []).some(m => m.link === QT_MAU.link) ? 0 : 1);
-  let n = 0;
-  return `<div class="the" id="qtCTX"><h3><span>Quy trình chi thường xuyên (NĐ 138/2024)</span></h3>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${QT_LOAI.map((x, j) => `<button class="nut${j === i ? '' : ' phu'}" style="flex:1 1 150px;padding:7px 10px" onclick="chonQT(${j})">${esc(x.ten)}</button>`).join('')}</div>
-    <p class="nho" style="margin:0 0 4px">${esc(l.vd)}. ${esc(l.tom)}</p>
-    <p class="nho" style="margin:0 0 10px">📢 = bước phải đăng trên muasamcong. Các ngưỡng (500tr, 15 tỷ, hạn mức chỉ định thầu) đối chiếu lại NĐ 138/2024, NĐ 214/2025 và phân cấp của tỉnh trước khi đưa vào hồ sơ.</p>
-    ${QT_CTX.map(r => r.length === 1 ? `<div style="font-weight:600;margin:12px 0 4px;color:var(--phu);font-size:12.5px">${esc(r[0])}</div>` : `<div class="dong" style="cursor:default;align-items:flex-start"><div class="chinh"><b style="font-weight:500">${++n}. ${esc(r[0])}</b><div class="nho">${mscHien(r[i + 1])}</div></div></div>`).join('')}
-    <p class="nho" style="margin:12px 0 0">Bộ mốc theo dõi phần việc của KTC: “${esc(QT_BO[i].ten)}” (${QT_BO[i].ds.length} mốc). Gắn cho công trình ở khung Mốc giai đoạn, chọn bộ theo kinh phí.${adm && thieu ? ` <button class="nut vang" style="padding:4px 10px" onclick="taoQTCTX()">Tạo ${thieu === 4 ? '3 bộ mốc + đường dẫn mẫu tờ trình' : 'phần còn thiếu'}</button>` : ''}</p></div>`;
+// Khung muasamcong: mốc văn bản đăng công khai (KHLCNT, KQ chọn thầu, thông tin hợp đồng; KHLCNT thi công là dấu hiệu thiết kế đã duyệt).
+// Tên mốc giữ chữ khóa đầu (Kế hoạch lựa chọn nhà thầu…, Chỉ định thầu…, Hợp đồng…, KHLCNT thi công…, Thẩm tra, Thẩm định, Phê duyệt) để máy xử lý tự ghi theo văn bản, thư muasamcong.
+// 4 bộ đấu nối (Báo giá, chủ đầu tư tư nhân) không đăng muasamcong nên giữ nguyên.
+const MSC = { kh: t => 'Kế hoạch lựa chọn nhà thầu ' + t + ' (đăng muasamcong)', kq: t => 'Chỉ định thầu ' + t + ' (đăng KQ muasamcong)', hd: t => 'Hợp đồng ' + t + ' (đăng thông tin HĐ muasamcong)', tc: 'KHLCNT thi công, giám sát (đăng muasamcong)' };
+const KHUNG_MSC = {
+  'Chi thường xuyên dưới 500 triệu': ['Tờ trình đề xuất nhu cầu', 'Chấp thuận chủ trương, giao nhiệm vụ', 'Bố trí kinh phí trong dự toán năm', MSC.kh('tư vấn'), 'Chỉ định thầu rút gọn (đăng KQ muasamcong)', MSC.hd('tư vấn'), 'Kiểm tra hiện trạng', 'Lập dự toán, bản vẽ sửa chữa', 'Phê duyệt dự toán', MSC.tc, 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán'],
+  'Chi thường xuyên 500 triệu - dưới 15 tỷ': ['Tờ trình đề xuất nhu cầu, báo cáo hiện trạng', 'Chấp thuận chủ trương, giao chủ đầu tư', 'Bố trí kinh phí, duyệt dự toán chuẩn bị', MSC.kh('tư vấn'), MSC.kq('tư vấn'), MSC.hd('tư vấn'), 'Nhiệm vụ khảo sát, thiết kế', 'Khảo sát', 'Lập hồ sơ BCKTKT (thiết kế BVTC, dự toán)', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', MSC.tc, 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán'],
+  'Chi thường xuyên từ 15 tỷ': ['Báo cáo đề xuất nhu cầu (sự cần thiết, quy mô, kinh phí, nguồn)', 'Chấp thuận chủ trương, ý kiến cơ quan tài chính', 'Bố trí kinh phí, duyệt dự toán chuẩn bị', MSC.kh('tư vấn'), 'Chỉ định thầu hoặc chào hàng tư vấn (đăng TBMT, KQ muasamcong)', MSC.hd('tư vấn'), 'Nhiệm vụ khảo sát, thiết kế', 'Khảo sát', 'Lập dự án (BCNCKT), thiết kế cơ sở', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', 'Lập TK BVTC - dự toán', 'TK BVTC - dự toán: thẩm tra, thẩm định, phê duyệt', MSC.tc, 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán'],
+  'Chi thường xuyên': ['Nhận tuyến, chuẩn bị đầu tư', 'Chủ trương đầu tư', 'Nhiệm vụ khảo sát, lập BCKTKT,...', MSC.kh('tư vấn'), MSC.kq('tư vấn'), MSC.hd('tư vấn'), 'Khảo sát', 'Lập hồ sơ BCKTKT (thiết kế, dự toán)', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', MSC.tc, 'Chốt hồ sơ, Xuất hóa đơn', 'Bàn giao', 'Thanh toán, quyết toán'],
+  'Khảo sát, Lập báo cáo Kinh tế - Kỹ thuật': ['Nhận dự án, chuẩn bị đầu tư', 'Chủ trương đầu tư', 'Nhiệm vụ khảo sát, lập BCKT-KT,...', MSC.kh('tư vấn'), MSC.kq('tư vấn'), MSC.hd('tư vấn'), 'Khảo sát', 'Lập hồ sơ BCKT-KT', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', MSC.tc, 'Chốt hồ sơ, Xuất hóa đơn', 'Bàn giao', 'Thanh toán, quyết toán'],
+  'Dự án Khu dân cư': ['Chuẩn bị đầu tư', 'Nhiệm vụ Quy Hoạch', 'Lập Quy Hoạch', 'Tham vấn cộng đồng', 'Phê duyệt Quy hoạch', 'Chủ trương đầu tư', 'Nhiệm vụ khảo sát, lập BCKTKT,...', MSC.kh('tư vấn'), MSC.kq('tư vấn'), MSC.hd('tư vấn'), 'Khảo sát', 'Lập hồ sơ BCKTKT (thiết kế, dự toán)', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', MSC.tc, 'Chốt hồ sơ, Xuất hóa đơn', 'Bàn giao', 'Thanh toán, quyết toán'],
+  'Dự án Tái Định Cư': ['Chuẩn bị đầu tư', 'Nhiệm vụ Quy Hoạch', 'Lập Quy Hoạch', 'Tham vấn cộng đồng', 'Phê duyệt Quy hoạch', 'Chủ trương đầu tư', 'Nhiệm vụ khảo sát, lập BCKTKT,...', MSC.kh('tư vấn'), MSC.kq('tư vấn'), MSC.hd('tư vấn'), 'Khảo sát', 'Lập hồ sơ BCKTKT (thiết kế, dự toán)', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', MSC.tc, 'Chốt hồ sơ, Xuất hóa đơn', 'Bàn giao', 'Thanh toán, quyết toán'],
+  'Khảo sát': ['Nhận việc, báo giá', 'Nhiệm vụ khảo sát được phê duyệt', MSC.kh('khảo sát'), MSC.kq('khảo sát'), MSC.hd('khảo sát'), 'Phương án kỹ thuật khảo sát được phê duyệt', 'Khảo sát hiện trường, nhật ký khảo sát', 'Báo cáo kết quả khảo sát', 'Nghiệm thu, phê duyệt kết quả khảo sát', 'Xuất hoá đơn', 'Thanh toán, quyết toán'],
+  'Giám sát khảo sát': [MSC.kh('giám sát khảo sát'), MSC.kq('giám sát khảo sát'), MSC.hd('giám sát khảo sát'), 'Kiểm tra nhiệm vụ, phương án kỹ thuật khảo sát', 'Kiểm tra năng lực nhà thầu khảo sát', 'Giám sát khảo sát hiện trường, lấy mẫu, thí nghiệm', 'Kiểm tra báo cáo kết quả khảo sát', 'Báo cáo giám sát, nghiệm thu kết quả khảo sát', 'Phê duyệt', 'Xuất hoá đơn', 'Thanh toán, quyết toán'],
+  'Giám sát thi công': [MSC.kh('giám sát'), MSC.kq('giám sát'), MSC.hd('giám sát'), 'Kiểm tra điều kiện khởi công', 'Giám sát thi công, nhật ký, nghiệm thu công việc', 'Nghiệm thu giai đoạn, bộ phận công trình', 'Hồ sơ hoàn công, báo cáo hoàn thành', 'Nghiệm thu hoàn thành, bàn giao', 'Xuất hoá đơn', 'Thanh toán, quyết toán'],
+  'Thẩm tra báo cáo Kinh tế - Kỹ thuật': [MSC.kh('thẩm tra'), MSC.kq('thẩm tra'), MSC.hd('thẩm tra'), 'Nhận hồ sơ', 'Kiểm tra hồ sơ thiết kế, dự toán', 'Văn bản ý kiến thẩm tra lần 1', 'Tư vấn thiết kế chỉnh sửa, giải trình', 'Kiểm tra hồ sơ chỉnh sửa, ý kiến lần 2', 'Văn bản ý kiến thẩm tra lần ...', 'Tư vấn thiết kế chỉnh sửa, giải trình', 'Kiểm tra hồ sơ chỉnh sửa, ý kiến lần ...', 'Báo cáo kết quả thẩm tra, đóng dấu hồ sơ', 'Thẩm định', 'Phê duyệt', 'Xuất hóa đơn', 'Thanh toán, quyết toán'],
+  'Quản lý dự án': [MSC.kh('QLDA'), MSC.kq('QLDA'), MSC.hd('QLDA'), 'Chủ trương đầu tư', 'Lựa chọn tư vấn, duyệt nhiệm vụ khảo sát, thiết kế', 'Thẩm tra, thẩm định, phê duyệt BCKTKT', MSC.tc, 'Khởi công, quản lý thi công', 'Nghiệm thu hoàn thành, bàn giao đưa vào sử dụng', 'Xuất hoá đơn', 'Quyết toán dự án hoàn thành', 'Thanh toán, quyết toán']
+};
+const kdQ = s => ' ' + String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+// Mốc → dòng quy trình chi thường xuyên (A/B/C) và lời dặn chung (căn cứ, ai làm, app tự ghi theo gì)
+const QT_KHOP = [
+  [/de xuat nhu cau|to trinh/, ['Đề xuất nhu cầu'], 'Đơn vị sử dụng lập, KTC soạn giúp.'],
+  [/chap thuan chu truong|^ chu truong/, ['Chấp thuận chủ trương'], 'Chi TX: văn bản chấp thuận; đầu tư công: QĐ chủ trương đầu tư.'],
+  [/bo tri kinh phi/, ['Bố trí vốn', 'Duyệt dự toán chuẩn bị'], ''],
+  [/ke hoach lua chon nha thau/, ['KHLCNT gói tư vấn'], 'CĐT duyệt QĐ KHLCNT, đăng muasamcong trong 5 ngày làm việc. Có KHLCNT mới chỉ định thầu được.'],
+  [/^ chi dinh thau|^ lua chon tu van/, ['Chọn tư vấn khảo sát, thiết kế', 'KQ chọn tư vấn'], 'CĐT gửi dự thảo HĐ, thương thảo, duyệt QĐ KQ lựa chọn nhà thầu, đăng KQLCNT muasamcong. App tự ghi theo thư muasamcong (khớp theo mã gói).'],
+  [/^ hop dong/, [], 'Ký HĐ, CĐT đăng thông tin chủ yếu của HĐ lên muasamcong sau khi HĐ có hiệu lực. App tự ghi theo thư "đã đăng tải HĐ".'],
+  [/^ nhiem vu khao sat/, ['Nhiệm vụ khảo sát, thiết kế'], 'CĐT duyệt nhiệm vụ (KTC lập giúp).'],
+  [/^ khao sat $|kiem tra hien trang/, ['Khảo sát'], 'Báo cáo kết quả khảo sát, CĐT nghiệm thu.'],
+  [/^ lap (ho so|du an|du toan)/, ['Lập hồ sơ'], ''],
+  [/^ tham tra $/, ['Thẩm tra'], 'Báo cáo kết quả thẩm tra thiết kế, dự toán.'],
+  [/^ tham dinh $/, ['Thẩm định'], 'Thông báo kết quả thẩm định.'],
+  [/^ phe duyet( du toan)? $/, ['Phê duyệt'], 'QĐ phê duyệt của người quyết định đầu tư.'],
+  [/tk bvtc/, ['TK BVTC – dự toán'], ''],
+  [/^ khlcnt thi cong/, ['KHLCNT thi công + TVGS'], 'Sau khi duyệt thiết kế, CĐT duyệt và đăng KHLCNT thi công, giám sát: dấu hiệu hồ sơ đã được duyệt (app tự ghi theo văn bản trong thư mục công trình).'],
+  [/^ xuat hoa don|xuat hoa don $/, [], 'App tự ghi theo thư mục Hóa đơn đầu ra.'],
+  [/^ thanh toan/, [], 'Chỉ xong khi tiền về.']
+];
+const loaiCTX = l => { const k = kdQ(l); return /^ chi thuong xuyen duoi 500 /.test(k) ? 0 : /^ chi thuong xuyen 500 /.test(k) ? 1 : /^ chi thuong xuyen tu 15 /.test(k) ? 2 : -1; };
+/** Lời quy trình của một mốc (HTML), '' nếu không có */
+function qtMoc(loai, moc) {
+  const k = kdQ(moc.replace(/\s*\([^)]*muasamcong\)/i, '')), r = QT_KHOP.find(x => x[0].test(k)), i = loaiCTX(loai);
+  if (!r) return '';
+  const ctx = i < 0 ? '' : r[1].map(t => QT_CTX.find(q => q[0] === t)).filter(Boolean).map(q => q[0] + ': ' + q[i + 1]).join('; ');
+  const s = [ctx, r[2]].filter(Boolean).join('. ').replace(/\.\./g, '.');
+  return s ? mscHien(s) + (i >= 0 && r[1][0] === 'Đề xuất nhu cầu' ? ` <a href="${QT_MAU.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Mẫu tờ trình</a>` : '') : '';
 }
-function chonQT(j) { QT_CHON = j; const e = $('#qtCTX'); if (e) e.outerHTML = theQTCTX(); }
-async function taoQTCTX() {
-  const d = CACHE.mau || {}, ps = QT_BO.filter(b => !(d.moc || {})[b.ten]).map(b => goi('luuMauMoc', { loai: '', ten: b.ten, ds: b.ds }));
-  const coMau = (d.mau || []).some(m => m.link === QT_MAU.link);
+const mscHien = s => esc(s).replace(/📢/g, '<span class="chip" style="background:var(--vangnhat);color:#7a5a00">📢 muasamcong</span>');
+const laMSC = m => /muasamcong/i.test(m);
+const mocHien = m => laMSC(m) ? esc(m.replace(/\s*\((đăng [^)]*muasamcong)\)/i, '')) + ' <span class="chip" style="background:var(--vangnhat);color:#7a5a00" title="' + esc((m.match(/\((đăng [^)]*)\)/i) || [, 'đăng muasamcong'])[1]) + '">📢</span>' : esc(m);
+/** Khung muasamcong của một bộ mốc ở công trình: "📢 khung muasamcong 2/4" */
+const khungMSC = ms => { const k = ms.filter(m => laMSC(m.moc)); return k.length ? `<span class="chip" style="background:var(--vangnhat);color:#7a5a00" title="Mốc văn bản đăng muasamcong">📢 khung muasamcong ${k.filter(m => m.xong).length}/${k.length}</span>` : ''; };
+/** Bộ mẫu còn khác khung muasamcong (chỉ bộ đang có trong danh sách mẫu) */
+const khungThieu = d => Object.keys(KHUNG_MSC).filter(l => (d.moc || {})[l] && (d.moc[l].join('\n') !== KHUNG_MSC[l].join('\n')));
+async function apKhungMSC() {
+  const d = CACHE.mau || {}, ds = khungThieu(d); if (!ds.length) return;
+  if (!confirm('Cập nhật ' + ds.length + ' bộ mốc theo khung muasamcong? Công trình đang làm dùng các bộ này tự cập nhật theo, giữ ngày xong, hạn, ghi chú.')) return;
+  const kq = { cap_nhat: [], giu: [] };
   try {
-    if (!coMau) await ghiRoiTai('luuMauQT', QT_MAU, '', null);
-    await Promise.all(ps);
-    if (coMau) await dinhTuyen(true);
-    bao('Đã tạo bộ mốc chi thường xuyên', 4000);
-  } catch (e) { bao(e.message || 'Chưa tạo được', 6000); dinhTuyen(true); }
+    for (const l of ds) { const r = await goi('luuMauMoc', { loai: l, ten: l, ds: KHUNG_MSC[l] }); kq.cap_nhat.push(...(r.cap_nhat || [])); kq.giu.push(...(r.giu || [])); }
+    baoApMau(kq, 'Đã cập nhật ' + ds.length + ' bộ mốc theo khung muasamcong');
+  } catch (e) { bao(e.message || 'Chưa cập nhật được', 6000); }
+  dinhTuyen(true);
 }
 
 /* ---------- trang Hệ thống: đo tải + kiến nghị nâng cấp ---------- */
@@ -1832,7 +1865,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.20 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.21 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
