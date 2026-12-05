@@ -331,7 +331,7 @@ const MUC = [
   ['#/danh-ba', 'Danh bạ', 'db', q => q.danhba, 0, 'Con người'],
   ['#/hieu-suat', 'Hiệu suất', 'hsuat', q => q.viec, 0, 'Con người'],
   ['#/he-so', 'Đối tác', 'hs', q => q.heso, 0, 'Con người'],
-  ['#/di-tet', 'Đi Tết', 'tet', q => q.ditet, 0, 'Con người'],
+  ['#/di-tet', 'Tết', 'tet', q => q.ditet, 0, 'Con người'],
   ['#/mau', 'Mẫu & quy trình', 'mau', q => q.viec, 0, 'Công cụ'],
   ['#/he-thong', 'Hệ thống', 'hethong', q => q.caidat, 0, 'Công cụ'],
   ['#/cai-dat', 'Cài đặt', 'cd', q => q.caidat, 0, 'Công cụ']
@@ -949,10 +949,12 @@ const COT_TET = [['ten', 'Người / đơn vị'], ['chuc_vu', 'Chức vụ'], [
 const tetCl = (x, k, v) => (x.claude || []).includes(k) ? `<span class="cl">${v}</span>` : v;
 TRANG['#/di-tet'] = async (nd, q) => {
   const d = CACHE.tet = await goi('diTet', q.get('nam') ? { nam: +q.get('nam') } : {}), sua = d.sua;
+  if (!d.nhom.includes(NHOM_NV)) d.nhom.splice(Math.max(0, d.nhom.indexOf('Khác')), 0, NHOM_NV);      // 0.7.26: nhóm Nhân viên KTC (quà Tết cho anh em)
+  const nvThieu = (d.nguoi_di || []).filter(t => !d.ds.some(x => khoaDT(x.ten) === khoaDT(t)));
   const truoc = d.cac_nam.filter(n => n < d.nam)[0];
-  nd.innerHTML = tieuDe('Đi Tết', `Tết ${d.nam} (âm lịch ${CAN_CHI(d.nam)}) · chỉ anh Khuê và người anh cho phép xem`,
-    `<div class="hang" style="flex:none;flex-wrap:wrap"><select id="ttNam" style="width:auto">${d.cac_nam.map(n => `<option value="${n}"${n === d.nam ? ' selected' : ''}>Tết ${n}</option>`).join('')}<option value="${Math.max(...d.cac_nam) + 1}">+ Tết ${Math.max(...d.cac_nam) + 1}</option></select>
-      ${sua ? `<button class="nut vang" style="flex:none" onclick="moTet('')">+ Thêm người</button>${truoc ? `<button class="nut phu" style="flex:none" onclick="saoTet(${truoc},${d.nam})">Sao từ Tết ${truoc}</button>` : ''}` : ''}</div>`) +
+  nd.innerHTML = tieuDe('Tết', `Tết ${d.nam} (âm lịch ${CAN_CHI(d.nam)}) · chỉ anh Khuê và người anh cho phép xem`,
+    `<div class="hang" style="flex:0 1 auto;flex-wrap:wrap;min-width:0;max-width:100%"><select id="ttNam" style="width:auto">${d.cac_nam.map(n => `<option value="${n}"${n === d.nam ? ' selected' : ''}>Tết ${n}</option>`).join('')}<option value="${Math.max(...d.cac_nam) + 1}">+ Tết ${Math.max(...d.cac_nam) + 1}</option></select>
+      ${sua ? `<button class="nut vang" style="flex:none" onclick="moTet('')">+ Thêm người</button>${truoc ? `<button class="nut phu" style="flex:none" onclick="saoTet(${truoc},${d.nam})">Sao từ Tết ${truoc}</button>` : ''}${nvThieu.length ? `<button class="nut phu" style="flex:none" onclick="themNVTet()">+ Nhân viên KTC (${nvThieu.length})</button>` : ''}` : ''}</div>`) +
     `<div class="luoi"><div class="kpi"><div class="nhan">Số người, đơn vị</div><div class="so">${d.tong.so}</div><div class="them">${d.nhom.map(n => [n, d.ds.filter(x => x.nhom === n).length]).filter(x => x[1]).map(x => x[1] + ' ' + x[0].split(',')[0].toLowerCase()).join(' · ')}</div></div>
       <div class="kpi toi"><div class="nhan">Tổng mức quà</div><div class="so">${trieu(d.tong.tien)}</div><div class="them">Chi thật ghi ở Thu chi</div></div>
       <div class="kpi xanh"><div class="nhan">Đã đi</div><div class="so">${d.tong.da_di}<span style="font-size:15px;color:var(--phu)"> / ${d.tong.so}</span></div><div class="them">${trieu(d.tong.tien_da_di)}</div></div></div>
@@ -1057,6 +1059,16 @@ function moTet(ma) {
   };
   $('#ttXoa').onclick = async () => { if (!confirm('Xóa dòng này khỏi danh sách Tết ' + d.nam + '?')) return; await ghi('luuDiTet', { ma, xoa: true }, 'Đã xóa'); };
   $('#ttForm').classList.remove('an'); $('#ttForm').scrollIntoView({ behavior: 'smooth' });
+}
+/* 0.7.26: trang đổi tên "Tết"; nhóm Nhân viên KTC để bố trí quà Tết cho nhân viên (anh Khuê 05/12/2026) */
+const NHOM_NV = 'Nhân viên KTC';
+async function themNVTet() {
+  const d = CACHE.tet, ds = (d.nguoi_di || []).filter(t => !d.ds.some(x => khoaDT(x.ten) === khoaDT(t)));
+  if (!ds.length || !confirm('Thêm ' + ds.length + ' nhân viên KTC vào danh sách Tết ' + d.nam + ' (nhóm "' + NHOM_NV + '", quà Tiền mặt, mức để anh điền)?\n' + ds.join(', '))) return;
+  bao('Đang thêm ' + ds.length + ' nhân viên…', 60000);
+  try { for (let i = 0; i < ds.length - 1; i++) await goi('luuDiTet', { nam: d.nam, nhom: NHOM_NV, uu_tien: '2', ten: ds[i], don_vi: 'KTC', qua: QUA_MAC_DINH });
+    await ghi('luuDiTet', { nam: d.nam, nhom: NHOM_NV, uu_tien: '2', ten: ds[ds.length - 1], don_vi: 'KTC', qua: QUA_MAC_DINH }, 'Đã thêm ' + ds.length + ' nhân viên'); }
+  catch (e) { if (e.code !== 'HUY') bao(e.message); }
 }
 async function xoaTet(ma) { const x = (CACHE.tet.ds || []).find(r => r.ma === ma) || {}; if (!confirm('Xóa ' + (x.ten || 'dòng này') + ' khỏi danh sách Tết ' + CACHE.tet.nam + '?')) return; await ghi('luuDiTet', { ma, xoa: true }, 'Đã xóa'); }
 async function tetDaDi(ma, co) { await ghi('luuDiTet', { ma, da_di: co ? 'x' : '' }, co ? 'Đã đánh dấu đã đi' : 'Đã bỏ dấu'); }
@@ -1997,7 +2009,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.25 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.26 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
