@@ -964,30 +964,45 @@ TRANG['#/di-tet'] = async (nd, q) => {
       <div><label><input type="checkbox" id="tt_da_di" style="width:auto"> Đã đi</label></div></div>
       <p style="margin:14px 0 0" class="hang"><button class="nut" style="flex:none" id="ttLuu">Lưu</button><button class="nut phu" style="flex:none" onclick="$('#ttForm').classList.add('an')">Đóng</button><button class="nut phu an" style="flex:none;color:#b42318" id="ttXoa">Xóa</button>
       <span class="nho">Gõ tên để chọn từ Đối tác, Danh bạ, mối công trình: chức vụ, đơn vị, địa chỉ tự điền.</span></p></div>
-    <div class="the" style="padding:12px 14px"><div class="hang"><input id="ttTim" placeholder="Tìm tên, đơn vị, công trình, quà…" style="flex:3;min-width:180px"><select id="ttLoc" style="flex:1;min-width:130px"><option value="">Tất cả</option><option value="chua">Chưa đi</option><option value="roi">Đã đi</option>${[...new Set(d.ds.map(x => x.nguoi_di).filter(Boolean))].map(n => `<option value="n:${esc(n)}">${esc(n)} đi</option>`).join('')}</select></div></div><div id="ttDS"></div>`;
+    <div class="the" style="padding:12px 14px"><div class="hang"><input id="ttTim" placeholder="Tìm tên, đơn vị, công trình, quà…" style="flex:3;min-width:180px"><select id="ttLoc" style="flex:1;min-width:130px"><option value="">Tất cả</option><option value="chua">Chưa đi</option><option value="roi">Đã đi</option>${[...new Set(d.ds.map(x => x.nguoi_di).filter(Boolean))].map(n => `<option value="n:${esc(n)}">${esc(n)} đi</option>`).join('')}</select><button class="nut phu" style="flex:none" onclick="$('#ttHien').classList.toggle('an')">Hiển thị ▾</button></div>
+      <div class="an" id="ttHien" style="margin-top:10px"><div class="hang" style="flex-wrap:wrap;gap:6px 16px;align-items:center"><label style="margin:0">Gộp theo <select id="ttGop" style="width:auto"><option value="nhom">Nhóm</option><option value="uu">Ưu tiên</option><option value="di">Người đi</option><option value="">Không gộp</option></select></label>
+      ${TET_HIEN.map(c => `<label style="margin:0;white-space:nowrap"><input type="checkbox" data-k="${c[0]}" style="width:auto"> ${c[1]}</label>`).join('')}</div><p class="nho" style="margin:6px 0 0">App nhớ cách hiển thị anh chọn trên máy này.</p></div></div><div id="ttDS"></div>`;
   $('#ttNam').onchange = e => location.hash = '#/di-tet?nam=' + e.target.value;
+  const H = tetHien(); $('#ttGop').value = H.gop;
+  document.querySelectorAll('#ttHien input[data-k]').forEach(e => { e.checked = !!H[e.dataset.k]; e.onchange = () => { H[e.dataset.k] = e.checked; luuTetHien(H); ve(); }; });
+  $('#ttGop').onchange = () => { H.gop = $('#ttGop').value; luuTetHien(H); ve(); };
+  const UU = { '1': 'Ưu tiên 1 – phải đi', '2': 'Ưu tiên 2 – nên đi', '3': 'Ưu tiên 3 – gửi quà / nhắn' };
   const ve = () => {
     const tq = boDauGY($('#ttTim').value.trim()), loc = $('#ttLoc').value;
-    const a = d.ds.filter(x => (!tq || boDauGY(COT_TET.map(c => x[c[0]]).join(' ') + ' ' + x.nhom).includes(tq)) && (!loc || (loc === 'chua' ? !x.da_di : loc === 'roi' ? x.da_di : x.nguoi_di === loc.slice(2))));
-    $('#ttDS').innerHTML = d.nhom.map(n => { const b = a.filter(x => (x.nhom || 'Khác') === n || (n === 'Khác' && !d.nhom.includes(x.nhom))); if (!b.length) return '';
-      return `<div class="the"><h3><span>${esc(n)}</span><span class="chip">${b.length} · ${trieu(b.reduce((s, x) => s + x.muc, 0))}</span></h3><div class="cuon"><table class="bang co-the"><thead><tr><th>Người / đơn vị</th><th>Quà</th><th class="r">Mức</th><th>Người đi, ngày</th><th>Đã đi</th>${sua ? '<th></th>' : ''}</tr></thead><tbody>
+    const a = d.ds.filter(x => (!tq || boDauGY(COT_TET.map(c => x[c[0]]).join(' ') + ' ' + x.nhom).includes(tq)) && (!loc || (loc === 'chua' ? !x.da_di : loc === 'roi' ? x.da_di : x.nguoi_di === loc.slice(2))) && !(H.an_da_di && x.da_di));
+    const nhomCua = x => H.gop === 'uu' ? (UU[x.uu_tien] || 'Chưa xếp ưu tiên') : H.gop === 'di' ? (x.nguoi_di ? x.nguoi_di + ' đi' : 'Chưa phân người đi') : H.gop === 'nhom' ? (d.nhom.includes(x.nhom) ? x.nhom : 'Khác') : 'Tất cả';
+    const cacNhom = H.gop === 'nhom' ? d.nhom : [...new Set(a.map(nhomCua))].sort((p, q2) => (/^Chưa/.test(p) - /^Chưa/.test(q2)) || p.localeCompare(q2, 'vi'));
+    $('#ttDS').innerHTML = cacNhom.map(n => { const b = a.filter(x => nhomCua(x) === n); if (!b.length) return '';
+      return `<div class="the"><h3><span>${esc(n)}</span><span class="chip">${b.length} · ${trieu(b.reduce((s, x) => s + x.muc, 0))}</span></h3><div class="cuon"><table class="bang co-the"><thead><tr><th>Người / đơn vị</th>${H.qua ? '<th>Quà</th>' : ''}${H.muc ? '<th class="r">Mức</th>' : ''}${H.nguoi_di ? '<th>Người đi, ngày</th>' : ''}<th>Đã đi</th>${sua ? '<th></th>' : ''}</tr></thead><tbody>
         ${b.map(x => `<tr${x.da_di ? ' style="opacity:.6"' : ''}><td class="tt0" data-n="Người" style="min-width:230px"><b style="font-weight:600">${tetCl(x, 'ten', esc(x.ten))}</b> ${x.uu_tien ? `<span class="tag ${x.uu_tien === '1' ? 't-huy' : x.uu_tien === '2' ? 't-dang' : 't-xam'}">${tetCl(x, 'uu_tien', 'ưu tiên ' + esc(x.uu_tien))}</span>` : ''}
-          ${x.chuc_vu || x.don_vi ? `<div class="nho">${tetCl(x, 'chuc_vu', esc(x.chuc_vu))}${x.chuc_vu && x.don_vi ? ' – ' : ''}${tetCl(x, 'don_vi', esc(x.don_vi))}</div>` : ''}
-          ${x.dia_chi || x.dien_thoai ? `<div class="nho">${tetCl(x, 'dia_chi', esc(x.dia_chi))}${x.dien_thoai ? ` · <a href="tel:${esc(x.dien_thoai)}">${tetCl(x, 'dien_thoai', esc(x.dien_thoai))}</a>` : ''}</div>` : ''}
-          ${x.lien_quan ? `<div class="nho">${tetCl(x, 'lien_quan', esc(x.lien_quan))}</div>` : ''}${x.can_cu ? `<div class="nho" style="font-style:italic">${tetCl(x, 'can_cu', esc(x.can_cu))}</div>` : ''}${x.ghi_chu ? `<div class="nho">${tetCl(x, 'ghi_chu', esc(x.ghi_chu))}</div>` : ''}</td>
-          <td data-n="Quà">${tetCl(x, 'qua', esc(x.qua))}</td><td class="r" data-n="Mức"><b>${x.muc ? tetCl(x, 'muc', vnd(x.muc)) : ''}</b></td>
-          <td data-n="Người đi">${tetCl(x, 'nguoi_di', esc(x.nguoi_di))}${x.ngay_di ? `<div class="nho">${tetCl(x, 'ngay_di', ngay(x.ngay_di))}</div>` : ''}</td>
+          ${H.chuc_vu && (x.chuc_vu || x.don_vi) ? `<div class="nho">${tetCl(x, 'chuc_vu', esc(x.chuc_vu))}${x.chuc_vu && x.don_vi ? ' – ' : ''}${tetCl(x, 'don_vi', esc(x.don_vi))}</div>` : ''}
+          ${H.dia_chi && (x.dia_chi || x.dien_thoai) ? `<div class="nho">${tetCl(x, 'dia_chi', esc(x.dia_chi))}${x.dien_thoai ? ` · <a href="tel:${esc(x.dien_thoai)}">${tetCl(x, 'dien_thoai', esc(x.dien_thoai))}</a>` : ''}</div>` : ''}
+          ${H.lien_quan && x.lien_quan ? `<div class="nho">${tetCl(x, 'lien_quan', esc(x.lien_quan))}</div>` : ''}${H.can_cu && x.can_cu ? `<div class="nho" style="font-style:italic">${tetCl(x, 'can_cu', esc(x.can_cu))}</div>` : ''}${H.ghi_chu && x.ghi_chu ? `<div class="nho">${tetCl(x, 'ghi_chu', esc(x.ghi_chu))}</div>` : ''}</td>
+          ${H.qua ? `<td data-n="Quà">${tetCl(x, 'qua', esc(x.qua))}</td>` : ''}${H.muc ? `<td class="r" data-n="Mức"><b>${x.muc ? tetCl(x, 'muc', vnd(x.muc)) : ''}</b></td>` : ''}
+          ${H.nguoi_di ? `<td data-n="Người đi">${tetCl(x, 'nguoi_di', esc(x.nguoi_di))}${x.ngay_di ? `<div class="nho">${tetCl(x, 'ngay_di', ngay(x.ngay_di))}</div>` : ''}</td>` : ''}
           <td data-n="Đã đi">${sua ? `<input type="checkbox" style="width:22px;height:22px"${x.da_di ? ' checked' : ''} onchange="tetDaDi('${esc(x.ma)}',this.checked)">` : x.da_di ? '✓' : ''}</td>${sua ? `<td><button class="nut phu" onclick="moTet('${esc(x.ma)}')">Sửa</button></td>` : ''}</tr>`).join('')}</tbody></table></div></div>`; }).join('')
       || `<div class="the rong">${d.ds.length ? 'Không có dòng phù hợp' : `Chưa có danh sách Tết ${d.nam}${sua ? (truoc ? ` – bấm “Sao từ Tết ${truoc}” hoặc “+ Thêm người”` : ' – bấm “+ Thêm người”') : ''}`}</div>`;
   };
   $('#ttTim').oninput = ve; $('#ttLoc').onchange = ve; ve();
 };
+/* 0.7.24: tùy chọn hiển thị trang Đi Tết (nhớ trên máy), quà mặc định Tiền mặt (anh Khuê 05/12/2026) */
+const TET_HIEN = [['chuc_vu', 'Chức vụ, đơn vị'], ['dia_chi', 'Địa chỉ, điện thoại'], ['lien_quan', 'Liên quan'], ['can_cu', 'Căn cứ đề xuất'], ['ghi_chu', 'Ghi chú'], ['qua', 'Quà'], ['muc', 'Mức quà'], ['nguoi_di', 'Người đi, ngày'], ['an_da_di', 'Ẩn người đã đi']];
+const TET_MAC_DINH = { gop: 'nhom', chuc_vu: true, dia_chi: true, lien_quan: true, can_cu: true, ghi_chu: true, qua: true, muc: true, nguoi_di: true, an_da_di: false };
+const QUA_MAC_DINH = 'Tiền mặt';
+function tetHien() { try { return Object.assign({}, TET_MAC_DINH, JSON.parse(localStorage.getItem('ktc_tet_hien') || '{}')); } catch (e) { return Object.assign({}, TET_MAC_DINH); } }
+function luuTetHien(h) { try { localStorage.setItem('ktc_tet_hien', JSON.stringify(h)); } catch (e) {} }
 const CAN_CHI = n => ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'][n % 10] + ' ' + ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'][n % 12];
 function moTet(ma) {
   const d = CACHE.tet, x = d.ds.find(r => r.ma === ma) || { nhom: d.nhom[0], uu_tien: '2' };
   $('#ttTieuDe').textContent = ma ? 'Sửa: ' + x.ten : 'Thêm người – Tết ' + d.nam;
   $('#tt_nhom').value = x.nhom || 'Khác'; $('#tt_uu_tien').value = x.uu_tien || '2'; $('#tt_da_di').checked = !!x.da_di;
   COT_TET.forEach(c => { $('#tt_' + c[0]).value = c[0] === 'muc' ? (x.muc ? vnd(x.muc) : '') : (x[c[0]] || ''); });
+  if (!ma) $('#tt_qua').value = QUA_MAC_DINH;
   const oTen = $('#tt_ten'), gy = d.goi_y || [];
   goiY(oTen, gy.map(g => g.ten)); goiY($('#tt_nguoi_di'), d.nguoi_di || []);
   oTen.oninput = () => { const g = gy.find(t => t.ten === oTen.value.trim()); if (!g) return; ['chuc_vu', 'don_vi', 'dia_chi', 'dien_thoai', 'lien_quan'].forEach(k => { if (g[k] && !$('#tt_' + k).value) $('#tt_' + k).value = g[k]; }); };
@@ -1942,7 +1957,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.23 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.24 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
