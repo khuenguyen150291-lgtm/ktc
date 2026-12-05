@@ -979,20 +979,59 @@ TRANG['#/di-tet'] = async (nd, q) => {
     const cacNhom = H.gop === 'nhom' ? d.nhom : [...new Set(a.map(nhomCua))].sort((p, q2) => (/^Chưa/.test(p) - /^Chưa/.test(q2)) || p.localeCompare(q2, 'vi'));
     $('#ttDS').innerHTML = cacNhom.map(n => { const b = a.filter(x => nhomCua(x) === n); if (!b.length) return '';
       return `<div class="the"><h3><span>${esc(n)}</span><span class="chip">${b.length} · ${trieu(b.reduce((s, x) => s + x.muc, 0))}</span></h3><div class="cuon"><table class="bang co-the"><thead><tr><th>Người / đơn vị</th>${H.qua ? '<th>Quà</th>' : ''}${H.muc ? '<th class="r">Mức</th>' : ''}${H.nguoi_di ? '<th>Người đi, ngày</th>' : ''}<th>Đã đi</th>${sua ? '<th></th>' : ''}</tr></thead><tbody>
-        ${b.map(x => `<tr${x.da_di ? ' style="opacity:.6"' : ''}><td class="tt0" data-n="Người" style="min-width:230px"><b style="font-weight:600">${tetCl(x, 'ten', esc(x.ten))}</b> ${x.uu_tien ? `<span class="tag ${x.uu_tien === '1' ? 't-huy' : x.uu_tien === '2' ? 't-dang' : 't-xam'}">${tetCl(x, 'uu_tien', 'ưu tiên ' + esc(x.uu_tien))}</span>` : ''}
+        ${b.map(x => `<tr${x.da_di ? ' style="opacity:.6"' : ''}><td class="tt0" data-n="Người" style="min-width:230px"><b style="font-weight:600;cursor:pointer;text-decoration:underline dotted" title="Bấm để xem hồ sơ" onclick="tetHoSo('${esc(x.ma)}')">${tetCl(x, 'ten', esc(x.ten))}</b> ${x.uu_tien ? `<span class="tag ${x.uu_tien === '1' ? 't-huy' : x.uu_tien === '2' ? 't-dang' : 't-xam'}">${tetCl(x, 'uu_tien', 'ưu tiên ' + esc(x.uu_tien))}</span>` : ''}
           ${H.chuc_vu && (x.chuc_vu || x.don_vi) ? `<div class="nho">${tetCl(x, 'chuc_vu', esc(x.chuc_vu))}${x.chuc_vu && x.don_vi ? ' – ' : ''}${tetCl(x, 'don_vi', esc(x.don_vi))}</div>` : ''}
           ${H.dia_chi && (x.dia_chi || x.dien_thoai) ? `<div class="nho">${tetCl(x, 'dia_chi', esc(x.dia_chi))}${x.dien_thoai ? ` · <a href="tel:${esc(x.dien_thoai)}">${tetCl(x, 'dien_thoai', esc(x.dien_thoai))}</a>` : ''}</div>` : ''}
-          ${H.lien_quan && x.lien_quan ? `<div class="nho">${tetCl(x, 'lien_quan', esc(x.lien_quan))}</div>` : ''}${H.can_cu && x.can_cu ? `<div class="nho" style="font-style:italic">${tetCl(x, 'can_cu', esc(x.can_cu))}</div>` : ''}${H.ghi_chu && x.ghi_chu ? `<div class="nho">${tetCl(x, 'ghi_chu', esc(x.ghi_chu))}</div>` : ''}</td>
+          ${H.lien_quan && x.lien_quan ? `<div class="nho">${tetCl(x, 'lien_quan', esc(x.lien_quan))}</div>` : ''}${H.can_cu && x.can_cu ? `<div class="nho" style="font-style:italic">${tetCl(x, 'can_cu', esc(x.can_cu))}</div>` : ''}${H.ghi_chu && x.ghi_chu ? `<div class="nho">${tetCl(x, 'ghi_chu', esc(x.ghi_chu))}</div>` : ''}<div class="an" id="tths_${esc(x.ma)}" style="margin-top:6px;padding:8px 10px;border-left:3px solid var(--vang,#e8b400);background:var(--vangnhat,#fffbe6);border-radius:6px"></div></td>
           ${H.qua ? `<td data-n="Quà">${tetCl(x, 'qua', esc(x.qua))}</td>` : ''}${H.muc ? `<td class="r" data-n="Mức"><b>${x.muc ? tetCl(x, 'muc', vnd(x.muc)) : ''}</b></td>` : ''}
           ${H.nguoi_di ? `<td data-n="Người đi">${tetCl(x, 'nguoi_di', esc(x.nguoi_di))}${x.ngay_di ? `<div class="nho">${tetCl(x, 'ngay_di', ngay(x.ngay_di))}</div>` : ''}</td>` : ''}
-          <td data-n="Đã đi">${sua ? `<input type="checkbox" style="width:22px;height:22px"${x.da_di ? ' checked' : ''} onchange="tetDaDi('${esc(x.ma)}',this.checked)">` : x.da_di ? '✓' : ''}</td>${sua ? `<td><button class="nut phu" onclick="moTet('${esc(x.ma)}')">Sửa</button></td>` : ''}</tr>`).join('')}</tbody></table></div></div>`; }).join('')
+          <td data-n="Đã đi">${sua ? `<input type="checkbox" style="width:22px;height:22px"${x.da_di ? ' checked' : ''} onchange="tetDaDi('${esc(x.ma)}',this.checked)">` : x.da_di ? '✓' : ''}</td>${sua ? `<td style="white-space:nowrap"><button class="nut phu" onclick="moTet('${esc(x.ma)}')">Sửa</button> <button class="nut phu" style="color:#b42318" onclick="xoaTet('${esc(x.ma)}')">Xóa</button></td>` : ''}</tr>`).join('')}</tbody></table></div></div>`; }).join('')
       || `<div class="the rong">${d.ds.length ? 'Không có dòng phù hợp' : `Chưa có danh sách Tết ${d.nam}${sua ? (truoc ? ` – bấm “Sao từ Tết ${truoc}” hoặc “+ Thêm người”` : ' – bấm “+ Thêm người”') : ''}`}</div>`;
   };
-  $('#ttTim').oninput = ve; $('#ttLoc').onchange = ve; ve();
+  const ve0 = ve; const ve2 = () => { ve0(); if (H.ho_so) a2().forEach(m => tetHoSo(m, true)); };
+  const a2 = () => [...document.querySelectorAll('#ttDS [id^="tths_"]')].map(e => e.id.slice(5));
+  document.querySelectorAll('#ttHien input[data-k]').forEach(e => { e.onchange = () => { H[e.dataset.k] = e.checked; luuTetHien(H); ve2(); }; });
+  $('#ttGop').onchange = () => { H.gop = $('#ttGop').value; luuTetHien(H); ve2(); };
+  $('#ttTim').oninput = ve2; $('#ttLoc').onchange = ve2; ve2();
 };
+/* 0.7.25: bấm tên ở Đi Tết hiện hồ sơ người, đơn vị đó (trang Đối tác: MST, địa chỉ, đại diện, liên hệ, công trình làm cùng, thỏa thuận; Danh bạ, mối CT) – anh Khuê 05/12/2026 */
+function tetKhopDT(x, dt) {
+  const k = khoaDT(x.ten + ' ' + (x.don_vi || '')), kt = khoaDT(x.ten);
+  return dt.filter(h => tenGoiDT(h).some(a => { const ka = khoaDT(a); return ka.length >= 3 && (k.includes(ka) || (kt.length >= 4 && ka.includes(kt))); }));
+}
+async function tetHoSo(ma, mo) {
+  const o = document.getElementById('tths_' + ma); if (!o) return;
+  if (!mo && !o.classList.contains('an')) { o.classList.add('an'); return; }
+  o.classList.remove('an'); if (o.dataset.xong) return; o.innerHTML = '<span class="nho">Đang tải hồ sơ…</span>';
+  const x = (CACHE.tet.ds || []).find(r => r.ma === ma); if (!x) return;
+  let dt = [], hs = [];
+  if (ME.quyen && ME.quyen.heso) { try { const d = CACHE.dt || (CACHE.dt = await goi('doiTac')); dt = d.dt || []; hs = d.hs || []; } catch (e) {} }
+  const kq = tetKhopDT(x, dt), dong = (n, v) => v ? `<div><span class="nho">${n}:</span> ${esc(v)}</div>` : '';
+  let h = kq.map(p => {
+    const dn = p.loai === 'Doanh nghiệp', bi = tenGoiDT(p).map(khoaDT);
+    const tt = hs.filter(r => r['Mã ĐT'] === p.ma || (!r['Mã ĐT'] && bi.includes(khoaDT(r['Đối tượng']))));
+    return `<div style="margin-bottom:6px"><b>${esc(p.ten)}</b> <span class="tag ${dn ? 't-dang' : 't-xam'}">${dn ? 'Doanh nghiệp' : 'Cá nhân'}</span>${p.quan_he ? ` <span class="tag t-vang">${esc(p.quan_he)}</span>` : ''}
+      ${dong('Tên hay gọi', p.ten_goi)}${dn ? dong('Mã số thuế', p.mst) + dong('Địa chỉ', p.dia_chi) + dong('Người đại diện', [p.dai_dien, p.chuc_vu].filter(Boolean).join(' – ')) : dong('Đơn vị', p.don_vi) + dong('Chức vụ', p.chuc_vu)}
+      ${dong('Người liên hệ', p.lien_he)}${p.dien_thoai ? `<div><span class="nho">Điện thoại:</span> <a href="tel:${esc(p.dien_thoai)}">${esc(p.dien_thoai)}</a></div>` : ''}${dong('Email', p.email)}
+      ${(p.cong_trinh || []).length ? `<div><span class="nho">Công trình làm cùng (${p.cong_trinh.length}):</span> ${p.cong_trinh.map(c => `<a href="#/ct?ma=${esc(c.ma)}">${esc(String(c.ma).replace(/^KTC\d\d-/, ''))} ${esc(c.ten)}</a>${c.trang_thai ? ` <span class="nho">(${esc(c.trang_thai)})</span>` : ''}`).join(' · ')}</div>` : ''}
+      ${tt.length ? `<div><span class="nho">Thỏa thuận:</span> ${tt.map(r => esc([r['Loại việc'], r['Loại công trình']].filter(Boolean).join(' – ') + (r['Tỷ lệ %'] ? ' ' + r['Tỷ lệ %'] + (/%/.test(r['Tỷ lệ %']) ? '' : '%') : ''))).join(' · ')}</div>` : ''}
+      ${dong('Ghi chú', p.ghi_chu)}</div>`;
+  }).join('');
+  const kx = khoaDT(x.ten), gy = (CACHE.tet.goi_y || []).filter(g => g.nguon !== 'Đối tác' && khoaDT(g.ten).length >= 3 && (khoaDT(g.ten) === kx || kx.includes(khoaDT(g.ten))));
+  h += gy.map(g => `<div style="margin-bottom:6px"><b>${esc(g.ten)}</b> <span class="tag t-xam">${esc(g.nguon || '')}</span>${dong('Chức vụ', g.chuc_vu)}${dong('Đơn vị', g.don_vi)}${dong('Địa chỉ', g.dia_chi)}${g.dien_thoai ? `<div><span class="nho">Điện thoại:</span> <a href="tel:${esc(g.dien_thoai)}">${esc(g.dien_thoai)}</a></div>` : ''}${dong('Liên quan', g.lien_quan)}</div>`).join('');
+  h += `<div class="nho" style="margin-top:4px">${kq.length ? `<a href="#/he-so">Mở trang Đối tác →</a>` : 'Chưa có hồ sơ ở trang Đối tác.'}${!kq.length && ME.quyen && ME.quyen.heso > 1 ? ` <a href="javascript:void(0)" onclick="tetTaoHS('${esc(ma)}')">+ Tạo hồ sơ từ dòng này</a>` : ''}</div>`;
+  o.innerHTML = h; o.dataset.xong = 1;
+}
+function tetTaoHS(ma) {
+  const x = (CACHE.tet.ds || []).find(r => r.ma === ma) || {}, dn = /công ty|cty|ubnd|ban |sở |tổng công ty/i.test(x.don_vi || x.ten);
+  location.hash = '#/he-so';
+  setTimeout(() => { if (typeof moDT !== 'function' || !$('#dtForm')) return; moDT('', dn ? 'Doanh nghiệp' : 'Cá nhân');
+    const d = { ten: dn ? (x.don_vi || x.ten) : x.ten, dia_chi: x.dia_chi, dien_thoai: x.dien_thoai, don_vi: x.don_vi, chuc_vu: x.chuc_vu };
+    Object.keys(d).forEach(k => { const e = $('#dt_' + k); if (e && d[k] && !e.value) e.value = d[k]; }); }, 1500);
+}
 /* 0.7.24: tùy chọn hiển thị trang Đi Tết (nhớ trên máy), quà mặc định Tiền mặt (anh Khuê 05/12/2026) */
-const TET_HIEN = [['chuc_vu', 'Chức vụ, đơn vị'], ['dia_chi', 'Địa chỉ, điện thoại'], ['lien_quan', 'Liên quan'], ['can_cu', 'Căn cứ đề xuất'], ['ghi_chu', 'Ghi chú'], ['qua', 'Quà'], ['muc', 'Mức quà'], ['nguoi_di', 'Người đi, ngày'], ['an_da_di', 'Ẩn người đã đi']];
-const TET_MAC_DINH = { gop: 'nhom', chuc_vu: true, dia_chi: true, lien_quan: true, can_cu: true, ghi_chu: true, qua: true, muc: true, nguoi_di: true, an_da_di: false };
+const TET_HIEN = [['chuc_vu', 'Chức vụ, đơn vị'], ['dia_chi', 'Địa chỉ, điện thoại'], ['lien_quan', 'Liên quan'], ['can_cu', 'Căn cứ đề xuất'], ['ghi_chu', 'Ghi chú'], ['qua', 'Quà'], ['muc', 'Mức quà'], ['nguoi_di', 'Người đi, ngày'], ['ho_so', 'Mở sẵn hồ sơ (Đối tác, Danh bạ)'], ['an_da_di', 'Ẩn người đã đi']];
+const TET_MAC_DINH = { gop: 'nhom', chuc_vu: true, dia_chi: true, lien_quan: true, can_cu: true, ghi_chu: true, qua: true, muc: true, nguoi_di: true, ho_so: false, an_da_di: false };
 const QUA_MAC_DINH = 'Tiền mặt';
 function tetHien() { try { return Object.assign({}, TET_MAC_DINH, JSON.parse(localStorage.getItem('ktc_tet_hien') || '{}')); } catch (e) { return Object.assign({}, TET_MAC_DINH); } }
 function luuTetHien(h) { try { localStorage.setItem('ktc_tet_hien', JSON.stringify(h)); } catch (e) {} }
@@ -1019,6 +1058,7 @@ function moTet(ma) {
   $('#ttXoa').onclick = async () => { if (!confirm('Xóa dòng này khỏi danh sách Tết ' + d.nam + '?')) return; await ghi('luuDiTet', { ma, xoa: true }, 'Đã xóa'); };
   $('#ttForm').classList.remove('an'); $('#ttForm').scrollIntoView({ behavior: 'smooth' });
 }
+async function xoaTet(ma) { const x = (CACHE.tet.ds || []).find(r => r.ma === ma) || {}; if (!confirm('Xóa ' + (x.ten || 'dòng này') + ' khỏi danh sách Tết ' + CACHE.tet.nam + '?')) return; await ghi('luuDiTet', { ma, xoa: true }, 'Đã xóa'); }
 async function tetDaDi(ma, co) { await ghi('luuDiTet', { ma, da_di: co ? 'x' : '' }, co ? 'Đã đánh dấu đã đi' : 'Đã bỏ dấu'); }
 async function saoTet(tu, den) { if (!confirm(`Sao danh sách Tết ${tu} sang Tết ${den}? Người đã có ở Tết ${den} thì bỏ qua; ngày đi, đã đi để trống.`)) return; await ghi('saoDiTet', { tu, den }, 'Đã sao danh sách'); }
 
@@ -1957,7 +1997,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.24 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.25 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
