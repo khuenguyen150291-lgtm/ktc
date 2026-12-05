@@ -873,12 +873,12 @@ TRANG['#/he-so'] = async nd => {
       <span class="nho">Công trình làm cùng app tự lấy theo mối, dấu từng bộ mốc, dấu cả công trình; ô "Công trình ghi thêm" để nối tay. Không ghi số tài khoản ngân hàng.</span></p></div>
     <div class="the an" id="hsForm"><h3 id="hsTieuDe">Thỏa thuận</h3><div class="luoi" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px;margin:0">${COT_DT.map(c => `<div><label>${c[1]}</label><input id="${idHS(c[0])}" type="${c[2]}"></div>`).join('')}</div>
       <p style="margin:14px 0 0" class="hang"><button class="nut" style="flex:none" id="hsLuu">Lưu</button><button class="nut phu" style="flex:none" onclick="$('#hsForm').classList.add('an')">Đóng</button><span class="nho">Mỗi lần sửa đều lưu lịch sử giá trị cũ.</span></p></div>
-    <div class="the" style="padding:12px 14px"><div class="hang"><input id="hsTim" placeholder="Tìm tên, mã số thuế, quan hệ, công trình, loại việc…" style="flex:3;min-width:200px"><select id="hsLoc" style="flex:1;min-width:150px"><option value="">Tất cả</option><option>Doanh nghiệp</option><option>Cá nhân</option><option value="le">Thỏa thuận chưa có hồ sơ</option></select></div></div><div id="hsDS"></div>`;
+    <div class="the" style="padding:12px 14px"><div class="hang"><input id="hsTim" placeholder="Tìm tên, mã số thuế, quan hệ, công trình, loại việc…" style="flex:3;min-width:200px"><select id="hsLoc" style="flex:1;min-width:150px"><option value="">Tất cả</option><option>Doanh nghiệp</option><option>Cá nhân</option><option value="le">Thỏa thuận chưa có hồ sơ</option></select><select id="hsXep" style="flex:1;min-width:170px" title="Cách xếp danh sách"><option value="hop">Hay hợp tác lên đầu</option><option value="ten">Xếp theo tên (A–Z)</option></select></div><p class="nho an" id="hsXepGC" style="margin:6px 0 0">Xếp theo số công trình làm cùng (đang làm tính gấp đôi), rồi số thỏa thuận, rồi lần hợp tác gần nhất.</p></div><div id="hsDS"></div>`;
   const o = (n, v) => v ? `<div><span class="nho">${n}</span><div>${esc(v)}</div></div>` : '';
   const theDT = x => {
     const tt = theoHS[x.ma] || [], dn = x.loai === 'Doanh nghiệp', goi = tenGoiDT(x), tieu = goi[1] || x.ten;
     const qh = String(x.quan_he || '').split(/[,;]/).map(t => t.trim()).filter(Boolean);
-    return `<div class="the doitac" data-ma="${esc(x.ma)}"><h3><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${esc(tieu)} <span class="tag ${dn ? 't-dang' : 't-xam'}">${dn ? 'Doanh nghiệp' : 'Cá nhân'}</span>${qh.map(t => `<span class="tag t-vang">${esc(t)}</span>`).join('')}</span><span class="chip">${tt.length} thỏa thuận</span></h3>
+    return `<div class="the doitac" data-ma="${esc(x.ma)}"><h3><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${esc(tieu)} <span class="tag ${dn ? 't-dang' : 't-xam'}">${dn ? 'Doanh nghiệp' : 'Cá nhân'}</span>${qh.map(t => `<span class="tag t-vang">${esc(t)}</span>`).join('')}</span><span class="chip">${(x.cong_trinh || []).length ? (x.cong_trinh || []).length + ' công trình · ' : ''}${tt.length} thỏa thuận</span></h3>
       ${tieu !== x.ten ? `<div style="font-weight:600;margin:-4px 0 8px">${esc(x.ten)}</div>` : ''}
       <div class="luoi" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px;margin:0 0 8px">${dn ? o('Mã số thuế', x.mst) + o('Địa chỉ', x.dia_chi) + o('Người đại diện', [x.dai_dien, x.chuc_vu].filter(Boolean).join(' – ')) : o('Đơn vị', x.don_vi) + o('Chức vụ', x.chuc_vu)}${o('Người liên hệ', x.lien_he)}${o('Điện thoại', x.dien_thoai)}${o('Email', x.email)}</div>
       ${(x.cong_trinh || []).length ? `<div class="nho" style="margin-bottom:6px">Công trình: ${x.cong_trinh.map(c => `<a href="#/ct?ma=${esc(c.ma)}">${esc(String(c.ma).replace(/^KTC\d\d-/, ''))} ${esc(c.ten)}</a> (${esc(c.vai.join(', '))})`).join(' · ')}</div>` : ''}
@@ -890,14 +890,23 @@ TRANG['#/he-so'] = async nd => {
       ${le[t].map(r => dongTT(r, sua)).join('')}
       ${sua ? `<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap"><button class="nut phu" onclick="moHS('', '', ${i})">+ Thỏa thuận</button><button class="nut phu" onclick="moDT('', 'Cá nhân', ${i})">Tạo hồ sơ cá nhân</button></div>` : ''}</div>`;
   const thu = [...dt].sort((a, b) => (a.loai === b.loai ? 0 : a.loai === 'Doanh nghiệp' ? -1 : 1) || (tenGoiDT(a)[1] || a.ten).localeCompare(tenGoiDT(b)[1] || b.ten, 'vi'));
+  /* 0.7.21b: "Hay hợp tác lên đầu" – điểm = công trình làm cùng (đang làm ×2) + số thỏa thuận; hòa thì lần hợp tác gần nhất (mã CT/ngày thống nhất mới nhất) */
+  const ganTT = rs => rs.reduce((m, r) => { const v = String(r['Ngày thống nhất'] || '').slice(0, 10); return v > m ? v : m; }, '');
+  const hopDT = x => { const c = x.cong_trinh || [], tt = theoHS[x.ma] || []; return [c.length + c.filter(k => /đang làm/i.test(k.trang_thai || '')).length + tt.length, c.reduce((m, k) => (k.ma > m ? k.ma : m), '') + '|' + ganTT(tt)]; };
+  const soHop = (p, q2) => (q2[0] - p[0]) || (q2[1] < p[1] ? -1 : q2[1] > p[1] ? 1 : 0);
+  const thuHop = [...dt].sort((a, b) => soHop(hopDT(a), hopDT(b)) || thu.indexOf(a) - thu.indexOf(b));
+  const leHop = leTen.map((t, i) => [t, i]).sort((a, b) => soHop([le[a[0]].length, ganTT(le[a[0]])], [le[b[0]].length, ganTT(le[b[0]])]) || a[1] - b[1]);
+  try { $('#hsXep').value = localStorage.getItem('ktc_dt_xep') === 'ten' ? 'ten' : 'hop'; } catch (e) {}
   const ve = () => {
-    const q = $('#hsTim').value.toLowerCase(), loc = $('#hsLoc').value;
+    const q = $('#hsTim').value.toLowerCase(), loc = $('#hsLoc').value, hop = $('#hsXep').value === 'hop';
+    $('#hsXepGC').classList.toggle('an', !hop);
     const coQ = t => !q || t.toLowerCase().includes(q);
-    const a = loc === 'le' ? [] : thu.filter(x => (!loc || x.loai === loc) && coQ([x.ten, x.ten_goi, x.mst, x.dia_chi, x.dai_dien, x.don_vi, x.quan_he, x.lien_he, x.ghi_chu, (x.cong_trinh || []).map(c => c.ma + ' ' + c.ten).join(' '), (theoHS[x.ma] || []).map(r => Object.values(r).join(' ')).join(' ')].join(' ')));
-    const l = loc && loc !== 'le' ? [] : leTen.map((t, i) => [t, i]).filter(([t]) => coQ(t + ' ' + le[t].map(r => Object.values(r).join(' ')).join(' ')));
+    const a = loc === 'le' ? [] : (hop ? thuHop : thu).filter(x => (!loc || x.loai === loc) && coQ([x.ten, x.ten_goi, x.mst, x.dia_chi, x.dai_dien, x.don_vi, x.quan_he, x.lien_he, x.ghi_chu, (x.cong_trinh || []).map(c => c.ma + ' ' + c.ten).join(' '), (theoHS[x.ma] || []).map(r => Object.values(r).join(' ')).join(' ')].join(' ')));
+    const l = loc && loc !== 'le' ? [] : (hop ? leHop : leTen.map((t, i) => [t, i])).filter(([t]) => coQ(t + ' ' + le[t].map(r => Object.values(r).join(' ')).join(' ')));
     $('#hsDS').innerHTML = a.map(theDT).join('') + l.map(([t, i]) => theLe(t, i)).join('') || '<div class="the rong">Không có đối tác phù hợp</div>';
   };
-  $('#hsTim').oninput = ve; $('#hsLoc').onchange = ve; ve();
+  $('#hsTim').oninput = ve; $('#hsLoc').onchange = ve;
+  $('#hsXep').onchange = () => { try { localStorage.setItem('ktc_dt_xep', $('#hsXep').value); } catch (e) {} ve(); }; ve();
 };
 function moDT(ma, loai, iTen) {
   const x = ((CACHE.dt && CACHE.dt.dt) || []).find(r => r.ma === ma) || {}; loai = x.loai || loai || 'Doanh nghiệp';
@@ -1865,7 +1874,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.21 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.21b · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
