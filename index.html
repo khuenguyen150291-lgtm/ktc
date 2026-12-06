@@ -498,9 +498,18 @@ async function luuCT() {
 TRANG['#/cong-trinh'] = async nd => {
   const ds = CACHE.ct = (await goi('congTrinh')).slice().sort((a, b) => String(b.ngay_nhan || '').localeCompare(String(a.ngay_nhan || '')));
   const dem = s => ds.filter(x => x.trang_thai === s).length, sua = ME.quyen.congtrinh > 1;
-  nd.innerHTML = tieuDe('Công trình', `${ds.length} công trình · ${dem('Đang làm')} đang làm · ${dem('Đã xong')} đã xong · ${dem('Hủy')} hủy`,
+  /* 0.7.27: thẻ chọn năm theo ngày nhận (anh Khuê 06/12/2026: xem công trình nhiều năm cho đơn giản) */
+  const namNay = String(new Date().getFullYear()), namCT = x => /^(19|20)\d\d/.test(String(x.ngay_nhan || '')) ? String(x.ngay_nhan).slice(0, 4) : '?';
+  const hopNam = (x, n) => n === 'all' || (n === 'td' ? namCT(x) === namNay || (namCT(x) < namNay && x.trang_thai === 'Đang làm') : namCT(x) === n);
+  const dsNam = [...new Set(ds.map(namCT))].filter(n => n !== '?').sort().reverse();
+  const cuDo = ds.filter(x => namCT(x) < namNay && x.trang_thai === 'Đang làm').length;
+  const theNam = [['td', namNay + (cuDo ? ' + năm cũ chưa xong' : '')]].concat(cuDo ? dsNam.map(n => [n, n]) : dsNam.filter(n => n !== namNay).map(n => [n, n]), ds.some(x => namCT(x) === '?') ? [['?', 'Chưa rõ năm']] : [], [['all', 'Tất cả']]);
+  let nam = 'td', quy = ''; try { const l = localStorage.getItem('ktc_ct_nam'); if (l && theNam.some(t => t[0] === l)) nam = l; const k = localStorage.getItem('ktc_ct_quy'); if (/^[1-4]$/.test(k || '')) quy = k; } catch (e) {}
+  const quyCT = x => namCT(x) === '?' ? '' : String(Math.ceil(Number(String(x.ngay_nhan).slice(5, 7)) / 3) || '');
+  const coQuy = () => nam !== 'all' && nam !== '?';
+  nd.innerHTML = tieuDe('Công trình', `<span id="ctTom"></span>`,
       sua ? `<button class="nut vang" style="flex:none" onclick="moFormCT()">+ Thêm công trình</button>` : '') + (sua ? formThemCT() : '') +
-    `<div class="the"><div class="hang" style="margin-bottom:10px"><input id="timCT" placeholder="Tìm tên công trình, mối, chủ trì…" style="flex:3">
+    `<div class="the">${theNam.length > 2 ? `<div class="tab" id="namCT" style="margin-bottom:10px">${theNam.map(t => `<button data-n="${t[0]}">${t[1]} <span style="font-weight:400">${ds.filter(x => hopNam(x, t[0])).length}</span></button>`).join('')}</div>` : ''}<div class="tab" id="quyCT" style="margin:0 0 10px"></div><div class="hang" style="margin-bottom:10px"><input id="timCT" placeholder="Tìm tên công trình, mối, chủ trì… (tìm trong mọi năm)" style="flex:3">
     <select id="locCT"><option value="">Tất cả trạng thái</option><option>Đang làm</option><option>Đã xong</option><option>Hủy</option><option value="toi">Của tôi</option><option value="app">Chỉ có trên app</option></select>
     <select id="locPL"><option value="">Tất cả phân loại</option><option value="td">Tạm dừng (${ds.filter(x => x.tam_dung).length})</option>${ME.quyen.hopdong ? `<option value="ktc">KTC làm, dấu KTC (${ds.filter(x => !x.dau).length})</option><option value="nhan">Người khác gửi dấu KTC (${ds.filter(x => x.dau && x.dau.kieu === 'nhan').length})</option><option value="gui">KTC gửi dấu công ty khác (${ds.filter(x => x.dau && x.dau.kieu === 'gui').length})</option>` : ''}</select></div>
     <div class="cuon"><table class="bang ds-ct"><thead><tr><th>Ngày nhận</th><th>Công trình</th><th>Chủ trì</th>${ME.quyen.hopdong ? '<th>Mối</th>' : ''}${ME.quyen.hopdong ? '<th class="r">Giá trị nhận</th>' : ''}<th>Nhóm Zalo</th><th>Trạng thái</th></tr></thead><tbody id="dsCT"></tbody></table></div></div>` + (ME.vai === 'admin' ? `<details class="the" ontoggle="napCTXoa(this)"><summary style="cursor:pointer"><b>Công trình đã xóa khỏi app</b> <span class="nho">bấm để xem và khôi phục</span></summary><div id="ctXoaND" style="margin-top:8px"></div></details>` : '');
@@ -508,9 +517,17 @@ TRANG['#/cong-trinh'] = async nd => {
   const ve = () => {
     const q = P_khong($('#timCT').value), l = $('#locCT').value, pl = $('#locPL').value;
     const hopPL = x => !pl || (pl === 'td' ? !!x.tam_dung : pl === 'ktc' ? !x.dau : !!x.dau && x.dau.kieu === pl);
-    $('#dsCT').innerHTML = ds.filter(x => hopPL(x) && (!q || P_khong([x.ten, x.moi, x.chu_tri, ngay(x.ngay_nhan), x.dau ? x.dau.ben : ''].join(' ')).includes(q)) && (!l || (l === 'toi' ? x.cua_toi : l === 'app' ? x.nguon === 'App' : x.trang_thai === l)))
+    const theoNam = ds.filter(x => hopNam(x, nam)), q0 = coQuy() ? quy : '';
+    $('#quyCT').style.display = coQuy() && !q ? '' : 'none';
+    $('#quyCT').innerHTML = [['', 'Cả năm']].concat([1, 2, 3, 4].map(i => [String(i), 'Quý ' + i])).map(t => `<button data-q="${t[0]}" class="${t[0] === q0 ? 'on' : ''}">${t[1]} <span style="font-weight:400">${theoNam.filter(x => !t[0] || quyCT(x) === t[0]).length}</span></button>`).join('');
+    document.querySelectorAll('#quyCT button').forEach(b => b.onclick = () => { quy = b.dataset.q; try { localStorage.setItem('ktc_ct_quy', quy); } catch (e) {} ve(); });
+    const trong = q ? ds : theoNam.filter(x => !q0 || quyCT(x) === q0), demT = s => trong.filter(x => x.trang_thai === s).length;
+    $('#ctTom').textContent = `${trong.length}${trong.length < ds.length ? ' / ' + ds.length : ''} công trình · ${demT('Đang làm')} đang làm · ${demT('Đã xong')} đã xong · ${demT('Hủy')} hủy`;
+    document.querySelectorAll('#namCT button').forEach(b => b.classList.toggle('on', !q && b.dataset.n === nam));
+    $('#dsCT').innerHTML = trong.filter(x => hopPL(x) && (!q || P_khong([x.ten, x.moi, x.chu_tri, ngay(x.ngay_nhan), x.dau ? x.dau.ben : ''].join(' ')).includes(q)) && (!l || (l === 'toi' ? x.cua_toi : l === 'app' ? x.nguon === 'App' : x.trang_thai === l)))
       .map(x => `<tr style="cursor:pointer" onclick="location.hash='#/ct?ma=${x.ma}'"><td data-n="Ngày nhận" data-k="Nhận" style="white-space:nowrap">${ngay(x.ngay_nhan) || '—'}</td><td class="ten" data-n="Công trình"><b>${esc(x.ten)}</b>${x.thu_muc_id ? '' : ' <span class="tag t-xam">chưa có thư mục</span>'}${x.nguon === 'App' ? ' <span class="tag t-dang">chỉ có trên app</span>' : ''}${nhanPL(x)}</td><td data-n="Chủ trì" data-k="Chủ trì">${esc(x.chu_tri || '')}</td>${ME.quyen.hopdong ? `<td data-n="Mối" data-k="Mối">${esc(x.moi || '')}</td>` : ''}${ME.quyen.hopdong ? `<td class="r gt" data-n="Giá trị nhận">${x.tien && x.tien.gt_nhan ? vnd(x.tien.gt_nhan) : ''}</td>` : ''}<td data-n="Nhóm Zalo">${x.zalo ? `<a class="tag t-xong" href="${esc(x.zalo)}" target="_blank" rel="noopener" onclick="moZalo(event,this.href)">Mở nhóm</a>` : ''}</td><td class="tt" data-n="Trạng thái">${tag(x.trang_thai)}</td></tr>`).join('') || '<tr><td colspan="7" class="rong">Không có công trình phù hợp</td></tr>';
   };
+  document.querySelectorAll('#namCT button').forEach(b => b.onclick = () => { nam = b.dataset.n; quy = ''; try { localStorage.setItem('ktc_ct_nam', nam); localStorage.removeItem('ktc_ct_quy'); } catch (e) {} $('#timCT').value = ''; ve(); });
   $('#timCT').oninput = ve; $('#locCT').onchange = ve; $('#locPL').onchange = ve; ve();
 };
 const P_khong = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase();
@@ -2009,7 +2026,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.26 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.27 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
