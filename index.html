@@ -2031,7 +2031,7 @@ function dsVB(m) {   // { vb: [{loai, dong}] đã có, can: [tên] chưa có, co
   }); else if (m.ghi_chu && !/^Suy ra/.test(m.ghi_chu)) con.push(m.ghi_chu);
   r.vb.forEach(v => { const ng = v.ng || (r.vb.length === 1 ? ngay(m.xong) : ''), t = v.sau.length > 48 ? v.sau.slice(0, 46).replace(/\s+\S*$/, '') + '…' : v.sau; v.gon = [ng ? ng.slice(0, 6) + ng.slice(8) : '', v.loai + (v.so ? ' ' + v.so.split(/[\/\-]/)[0] : ''), t.charAt(0).toUpperCase() + t.slice(1)].filter(Boolean).join(' · '); });
   const c = VB_CAN.find(x => x[0].test(m.moc || ''));
-  if (c) r.can = c[1].filter(x => !r.vb.some(v => v.loai === x[0])).map(x => ({ loai: x[0], ten: x[1] }));
+  if (c && !m.xong) r.can = c[1].filter(x => !r.vb.some(v => v.loai === x[0])).map(x => ({ loai: x[0], ten: x[1] }));
   r.con = con.join('; ');
   return r;
 }
@@ -2077,7 +2077,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.33 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.34 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
