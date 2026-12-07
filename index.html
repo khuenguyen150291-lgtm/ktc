@@ -2011,14 +2011,19 @@ const VB_CAN = [   // văn bản một mốc cần có: [mẫu tên mốc, [[lo�
 function dsVB(m) {   // { vb: [{loai, dong}] đã có, can: [tên] chưa có, con: ghi chú còn lại }
   const r = { vb: [], can: [], con: '' }, n2 = x => ('0' + x).slice(-2);
   if (!m) return r;
-  const con = [];
-  if (m.ghi_chu && m.xong && !/^Suy ra/.test(m.ghi_chu)) String(m.ghi_chu).split(/\n|\s\|\s|;\s/).forEach(g => {
+  const con = [], msc = [];
+  if (m.ghi_chu && m.xong) String(m.ghi_chu).split(/\n|\s\|\s|;\s/).forEach(g => {
     let s = g.trim(); if (!s) return;
     const goc = s;
     s = s.replace(/^Tự cập nhật[^:]*:\s*/i, '').replace(/^(đọc\s+)?căn cứ\s+/i, '').replace(/^Drive:\s*/i, '').replace(/^Đọc nội dung\s+/i, '');
+    const dg = /^muasamcong\s+(\d{1,2})\/(\d{1,2})\/(\d{4}):\s*(.*)$/i.exec(s);   // đã đăng mua sắm công: dùng ngày đăng khi mốc chưa có ngày văn bản chính thức
+    if (dg) { msc.push({ goc, v: { loai: 'Đăng mua sắm công', so: '', ng: n2(dg[1]) + '/' + n2(dg[2]) + '/' + dg[3], sau: dg[4].replace(/\s*\[[^\]]*\]?\s*$/, ''), dong: '' } }); return; }
+    if (/^Suy ra/.test(m.ghi_chu)) return;
     if (/^(Excel|Zalo|DS ctr|Chuyển|Claude|Cập nhật|theo ngày|muasamcong)/i.test(s) || /^\d{1,2}\/\d{1,2}\s/.test(s)) { con.push(goc); return; }
     let ng = '';
     s = s.replace(/^(\d{4})\.(\d{1,2})\.(\d{1,2})\.?\s*/, (_, y, t, d) => { ng = n2(d) + '/' + n2(t) + '/' + y; return ''; }).replace(/(_\d+)?\.(pdf|docx?|xlsx?)\b/i, '').replace(/\s*\((tên file|theo ngày file)[^)]*\)?\s*$/i, '').replace(/^\d+(\.\d+)*\.\s+/, '').replace(/\s+/g, ' ').trim();
+    const tr = /^(?:QĐ|QD|Quyết định)\s+[^\s:()]+\s*(?:\([^)]*\))?:\s*(?:căn cứ\s+)?(.+)$/i.exec(s);   // văn bản sau dẫn số, ngày văn bản trước: lấy văn bản được dẫn
+    if (tr && VB_RX.test(tr[1].slice(0, 40))) s = tr[1];
     const k = VB_RX.exec(s.slice(0, 60));
     if (!k) { con.push(goc); return; }
     const loai = VB_LOAI[k[2].toLowerCase()] || 'VB';
@@ -2029,7 +2034,8 @@ function dsVB(m) {   // { vb: [{loai, dong}] đã có, can: [tên] chưa có, co
     sau = sau.replace(/\s+/g, ' ').replace(/^[\s:,.\-–]+|[\s:,.\-–(]+$/g, '');
     r.vb.push({ loai, so, ng, sau, dong: [loai + (so ? ' ' + so : ''), sau].filter(Boolean).join(' · ') });
   }); else if (m.ghi_chu && !/^Suy ra/.test(m.ghi_chu)) con.push(m.ghi_chu);
-  r.vb.forEach(v => { const ng = v.ng || (r.vb.length === 1 ? ngay(m.xong) : ''), t = v.sau.length > 48 ? v.sau.slice(0, 46).replace(/\s+\S*$/, '') + '…' : v.sau; v.gon = [ng ? ng.slice(0, 6) + ng.slice(8) : '', v.loai + (v.so ? ' ' + v.so.split(/[\/\-]/)[0] : ''), t.charAt(0).toUpperCase() + t.slice(1)].filter(Boolean).join(' · '); });
+  if (r.vb.some(v => v.ng)) msc.forEach(x => con.push(x.goc)); else msc.forEach(x => r.vb.push(x.v));
+  r.vb.forEach(v => { const ng = v.ng || (r.vb.length === 1 && v.loai.length < 12 ? ngay(m.xong) : ''), t = v.sau.length > 48 ? v.sau.slice(0, 46).replace(/\s+\S*$/, '') + '…' : v.sau; v.gon = [ng ? ng.slice(0, 6) + ng.slice(8) : '', v.loai + (v.so ? ' ' + v.so.split(/[\/\-]/)[0] : ''), t.charAt(0).toUpperCase() + t.slice(1)].filter(Boolean).join(' · '); });
   const c = VB_CAN.find(x => x[0].test(m.moc || ''));
   if (c && !m.xong) r.can = c[1].filter(x => !r.vb.some(v => v.loai === x[0])).map(x => ({ loai: x[0], ten: x[1] }));
   r.con = con.join('; ');
@@ -2077,7 +2083,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.34 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.35 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
