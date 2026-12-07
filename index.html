@@ -56,8 +56,8 @@ main{margin-left:240px;padding:26px 32px 48px;max-width:1320px}
 .bang td{padding:10px 12px;border-bottom:1px solid #f0f2f5;vertical-align:top}
 .bang tr:hover td{background:#fcfcfd}.bang td.r,.bang th.r{text-align:right;white-space:nowrap}
 /* 0.7.37: bảng Công trình trên máy tính chia cột cố định (Chủ trì, Mối đủ rộng, không bị tên công trình ép hẹp), tên công trình tối đa 2 dòng */
-@media (min-width:901px){.bang.ds-ct{table-layout:fixed}.bang.ds-ct th{white-space:nowrap}.bang.ds-ct td{vertical-align:middle;line-height:1.4;overflow-wrap:anywhere}
-.bang.ds-ct .c-ng{width:100px}.bang.ds-ct .c-ct,.bang.ds-ct .c-moi{width:14%}.bang.ds-ct .c-gt{width:128px}.bang.ds-ct .c-zl{width:102px}.bang.ds-ct .c-tt{width:108px}
+@media (min-width:901px){.bang.ds-ct{table-layout:fixed}.bang.ds-ct th{white-space:nowrap}.bang.ds-ct td{vertical-align:middle;line-height:1.4;overflow-wrap:anywhere}.bang.ds-ct th,.bang.ds-ct td{padding-left:8px;padding-right:8px}
+.bang.ds-ct .c-ng{width:92px}.bang.ds-ct .c-ct{width:11%}.bang.ds-ct .c-moi{width:13%}.bang.ds-ct .c-gt{width:116px}.bang.ds-ct .c-zl{width:92px}.bang.ds-ct .c-tt{width:98px}
 .bang.ds-ct .ten1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 .cuon{overflow:auto;max-height:70vh;border:1px solid var(--vien);border-radius:10px}
 .tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
@@ -2087,7 +2087,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.37 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.38 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
