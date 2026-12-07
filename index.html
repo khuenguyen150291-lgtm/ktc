@@ -1692,7 +1692,7 @@ function theMoc(x) {
         <p style="margin:8px 0 0"><button class="nut phu" onclick="goBo('${x.ma}',${bi})">Gỡ bộ mốc này</button></p></div>` : ''}
       ${adm && b.khac_mau ? `<p class="nho" style="margin:8px 0;color:var(--cam)">Bộ mốc này khác mẫu hiện tại. <button class="nut phu" style="padding:3px 9px" onclick="capNhatTheoMau('${x.ma}',${bi})">Cập nhật theo mẫu</button></p>` : ''}${adm && b.het_mau ? '<p class="nho" style="margin:8px 0">Bộ mẫu này đã bị xóa, công trình giữ mốc của mình.</p>' : ''}
       ${mocThanh(b.moc)}<div class="nho" style="margin-bottom:8px">${duBaoChu(b.du_bao)}</div>
-      ${b.moc.map((m, i) => `<div class="dong"${x.sua_moc ? ` onclick="moMoc('${x.ma}',${bi},${m.thu_tu})"` : ' style="cursor:default"'}><div style="display:flex;gap:10px;align-items:center;min-width:0"><span class="sott ${l[i]}">${m.xong ? '✓' : m.thu_tu}</span><div class="chinh"><b>${mocHien(m.moc)}</b>${(q => q ? `<div class="nho" style="color:var(--phu)">${q}</div>` : '')(qtMoc(b.loai, m.moc))}${m.ghi_chu ? `<div class="nho">${esc(m.ghi_chu)}</div>` : ''}</div></div>
+      ${b.moc.map((m, i) => `<div class="dong"${x.sua_moc ? ` onclick="moMoc('${x.ma}',${bi},${m.thu_tu})"` : ' style="cursor:default"'}><div style="display:flex;gap:10px;align-items:center;min-width:0"><span class="sott ${l[i]}">${m.xong ? '✓' : m.thu_tu}</span><div class="chinh"><b>${mocHien(m.moc)}</b>${(d => d.vb.map(v => `<div class="nho" style="color:var(--chu);overflow-wrap:anywhere">${esc(v.dong)}</div>`).join('') + d.can.map(t => `<div class="nho" style="font-style:italic">${esc(t)} (đề xuất)</div>`).join('') + (d.con ? `<div class="nho" title="${esc(d.con)}" style="display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden">${esc(d.con)}</div>` : ''))(dsVB(m))}${(q => q ? `<div class="nho" style="color:var(--phu)">${q}</div>` : '')(qtMoc(b.loai, m.moc))}</div></div>
       <span style="display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end">${m.xong ? (/^Suy ra/.test(m.ghi_chu) ? '<span class="tag t-xam">đã qua (suy ra)</span>' : `<span class="tag t-xong">xong ${ngayNgan(m.xong)}</span>`) : ''}${m.han ? `<span class="tag ${!m.xong && l[i] === 't' ? 't-huy' : 't-xam'}">hạn ${ngayNgan(m.han)}</span>` : (m.xong ? '' : l[i] === 'q' ? '<span class="nho">chưa có căn cứ</span>' : '<span class="nho">chưa có hạn</span>')}</span></div>`).join('')}</div>`;
   }).join('') + them + `<p class="nho" style="margin:8px 0 0">${x.sua_moc ? 'Bấm vào một mốc để ghi ngày xong' + (adm ? ', đặt hạn.' : '.') : ''}${bos[0].du_bao && bos[0].du_bao.cach ? ' Dự báo: ' + esc(bos[0].du_bao.cach) : ''}</p></div>`;
 }
@@ -1984,6 +1984,57 @@ function qtMoc(loai, moc) {
 }
 const mscHien = s => esc(s).replace(/📢/g, '<span class="chip" style="background:var(--vangnhat);color:#7a5a00">📢 muasamcong</span>');
 const laMSC = m => /muasamcong/i.test(m);
+/* 0.7.31: dưới tên mốc thống kê văn bản đã có, mỗi văn bản 1 dòng "dd/mm/yyyy · số · nội dung tóm tắt"; văn bản mốc cần mà chưa có thì hiện kèm "(đề xuất)" (anh Khuê 07/12/2026) */
+const VB_RX = /(^|[\s.(])(QĐ|QD|Quyết định|GPTC|Giấy phép|Chấp thuận|CV|Công văn|VB|Văn bản|BBNT|BB|Biên bản|Báo cáo|BC|Tờ trình|TTr|Hợp đồng|HĐ|Hóa đơn|Báo giá|Thanh lý|Đơn|KQLCNT|KHLCNT|PD|Phê duyệt|Ý kiến|Thông báo)(?=[\s.,:\d\/]|$)/i;
+const VB_LOAI = { 'qđ': 'QĐ', 'qd': 'QĐ', 'quyết định': 'QĐ', 'pd': 'QĐ', 'phê duyệt': 'QĐ', 'kqlcnt': 'QĐ', 'khlcnt': 'QĐ', 'gptc': 'Giấy phép', 'giấy phép': 'Giấy phép', 'chấp thuận': 'VB', 'cv': 'VB', 'công văn': 'VB', 'vb': 'VB', 'văn bản': 'VB', 'ý kiến': 'VB', 'thông báo': 'VB', 'bbnt': 'BB', 'bb': 'BB', 'biên bản': 'BB', 'báo cáo': 'BC', 'bc': 'BC', 'tờ trình': 'TTr', 'ttr': 'TTr', 'hợp đồng': 'HĐ', 'hđ': 'HĐ', 'thanh lý': 'HĐ', 'hóa đơn': 'Hóa đơn', 'báo giá': 'Báo giá', 'đơn': 'Đơn' };
+const VB_CAN = [   // văn bản một mốc cần có: [mẫu tên mốc, [[loại, tên], ...]]; lấy mẫu khớp đầu tiên
+  [/h[oó][aá] đơn/i, [['Hóa đơn', 'Hóa đơn']]],
+  [/^Thanh toán, quyết toán|^Quyết toán/i, [['HĐ', 'Biên bản thanh lý hợp đồng']]],
+  [/Kế hoạch lựa chọn nhà thầu|KHLCNT/i, [['QĐ', 'QĐ phê duyệt KHLCNT']]],
+  [/Chỉ định thầu|^Lựa chọn/i, [['QĐ', 'QĐ phê duyệt KQLCNT']]],
+  [/hợp đồng/i, [['HĐ', 'Hợp đồng']]],
+  [/Chủ trương/i, [['QĐ', 'QĐ phê duyệt chủ trương đầu tư']]],
+  [/^Nhiệm vụ/i, [['QĐ', 'QĐ phê duyệt nhiệm vụ, dự toán khảo sát']]],
+  [/Văn bản ý kiến thẩm tra|^Ý kiến/i, [['VB', 'Văn bản ý kiến']]],
+  [/^Thẩm tra$|Báo cáo kết quả thẩm tra/i, [['BC', 'Báo cáo kết quả thẩm tra']]],
+  [/^Thẩm định/i, [['TTr', 'Tờ trình thẩm định'], ['BC', 'Báo cáo kết quả thẩm định']]],
+  [/^Phê duyệt/i, [['QĐ', 'QĐ phê duyệt']]],
+  [/Văn bản chấp thuận|^Chấp thuận/i, [['VB', 'Văn bản chấp thuận']]],
+  [/^Giấy phép/i, [['Giấy phép', 'Giấy phép thi công']]],
+  [/^Hồ sơ cấp phép|^Hồ sơ chấp thuận/i, [['Đơn', 'Đơn đề nghị']]],
+  [/Nghiệm thu/i, [['BB', 'Biên bản nghiệm thu']]],
+  [/^Bàn giao/i, [['BB', 'Biên bản bàn giao']]],
+  [/Báo giá/i, [['Báo giá', 'Báo giá']]],
+  [/^Tờ trình/i, [['TTr', 'Tờ trình']]]
+];
+function dsVB(m) {   // { vb: [{loai, dong}] đã có, can: [tên] chưa có, con: ghi chú còn lại }
+  const r = { vb: [], can: [], con: '' }, n2 = x => ('0' + x).slice(-2);
+  if (!m) return r;
+  const con = [];
+  if (m.ghi_chu && m.xong && !/^Suy ra/.test(m.ghi_chu)) String(m.ghi_chu).split(/\n|\s\|\s|;\s/).forEach(g => {
+    let s = g.trim(); if (!s) return;
+    const goc = s;
+    s = s.replace(/^Tự cập nhật[^:]*:\s*/i, '').replace(/^(đọc\s+)?căn cứ\s+/i, '').replace(/^Drive:\s*/i, '').replace(/^Đọc nội dung\s+/i, '');
+    if (/^(Excel|Zalo|DS ctr|Chuyển|Claude|Cập nhật|theo ngày|muasamcong)/i.test(s) || /^\d{1,2}\/\d{1,2}\s/.test(s)) { con.push(goc); return; }
+    let ng = '';
+    s = s.replace(/^(\d{4})\.(\d{1,2})\.(\d{1,2})\.?\s*/, (_, y, t, d) => { ng = n2(d) + '/' + n2(t) + '/' + y; return ''; }).replace(/(_\d+)?\.(pdf|docx?|xlsx?)\b/i, '').replace(/\s*\((tên file|theo ngày file)[^)]*\)?\s*$/i, '').replace(/^\d+(\.\d+)*\.\s+/, '').replace(/\s+/g, ' ').trim();
+    const k = VB_RX.exec(s.slice(0, 60));
+    if (!k) { con.push(goc); return; }
+    const loai = VB_LOAI[k[2].toLowerCase()] || 'VB';
+    let sau = s.slice(k.index + k[0].length), so = '';
+    sau = sau.replace(/^\s*(\d{4})\.(\d{1,2})\.(\d{1,2})\.?/, (_, y, t, d) => { ng = ng || n2(d) + '/' + n2(t) + '/' + y; return ''; });
+    sau = sau.replace(/^\s*(?:số\s*)?(\d+[^\s,;:()]*)/i, (tat, x) => { if (/^\d{1,2}[\/.]\d{1,2}([\/.]\d{4})?$/.test(x)) return tat; so = x.replace(/[.)]+$/, ''); return ''; });
+    sau = sau.replace(/\(?(?:ngày\s*)?(\d{1,2})\/(\d{1,2})\/(\d{4})\)?/i, (_, d, t, y) => { ng = ng || n2(d) + '/' + n2(t) + '/' + y; return ''; });
+    sau = sau.replace(/\s+/g, ' ').replace(/^[\s:,.\-–]+|[\s:,.\-–(]+$/g, '');
+    if (sau.length > 70) sau = sau.slice(0, 68).replace(/\s+\S*$/, '') + '…';
+    r.vb.push({ loai, ng, dong: [loai + (so ? ' ' + so : ''), sau].filter(Boolean).join(' · ') });
+  }); else if (m.ghi_chu) con.push(m.ghi_chu);
+  r.vb.forEach(v => { v.dong = [v.ng || (r.vb.length === 1 ? ngay(m.xong) : ''), v.dong].filter(Boolean).join(' · '); });
+  const c = VB_CAN.find(x => x[0].test(m.moc || ''));
+  if (c) r.can = c[1].filter(x => !r.vb.some(v => v.loai === x[0])).map(x => x[1]);
+  r.con = con.join('; ');
+  return r;
+}
 const mocHien = m => laMSC(m) ? esc(m.replace(/\s*\((đăng [^)]*muasamcong)\)/i, '')) + ' <span class="chip" style="background:var(--vangnhat);color:#7a5a00" title="' + esc((m.match(/\((đăng [^)]*)\)/i) || [, 'đăng muasamcong'])[1]) + '">📢</span>' : esc(m);
 /** Khung muasamcong của một bộ mốc ở công trình: "📢 khung muasamcong 2/4" */
 const khungMSC = ms => { const k = ms.filter(m => laMSC(m.moc)); return k.length ? `<span class="chip" style="background:var(--vangnhat);color:#7a5a00" title="Mốc văn bản đăng muasamcong">📢 khung muasamcong ${k.filter(m => m.xong).length}/${k.length}</span>` : ''; };
@@ -2026,7 +2077,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.27 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.31 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
