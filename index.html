@@ -148,6 +148,41 @@ a.canh{text-decoration:none}
 }
 .pc-vai{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px;margin-top:10px}.pc-vai label{display:flex;gap:7px;align-items:center;font-size:13px;cursor:pointer;min-width:0}.pc-vai input{width:auto;flex:none;margin:0}.pc-vai label.da{color:var(--phu);cursor:default}.pc-vai span{overflow-wrap:anywhere}
 .kpi.du-kien .so{font-style:italic;opacity:.85}.kp-dau{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap}.kp-dau h3{margin:0}.kp-so{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13.5px;margin-top:6px}.kp-so b{font-weight:600}
+/* 0.7.40: trang Tổng quan kiểu bảng điều hành */
+.tq-dau{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--vien)}
+.tq-dau h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.2px}.tq-dau span{font-size:12.5px;color:var(--phu)}
+.tq-so{display:flex;gap:1px;background:var(--vien);border:1px solid var(--vien);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.tq-so>*{flex:1 1 0;min-width:0;background:#fff;padding:13px 18px;text-decoration:none;color:inherit;display:block}
+.tq-so a:hover{background:#f9fafb}
+.tq-so .n{font-size:11.5px;font-weight:600;color:var(--phu);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tq-so .v{font-size:22px;font-weight:600;line-height:1.3;margin-top:4px;letter-spacing:-.2px;font-variant-numeric:tabular-nums}.tq-so .v small{font-size:13px;font-weight:500;color:var(--phu)}.tq-so .v.am{color:#b42318}
+.tq-so .p{font-size:12px;color:var(--phu);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tq-canh{border-radius:6px;padding:8px 12px;font-size:12.5px}.tq-canh svg.ic{width:16px;height:16px}
+.tq-luoi{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;align-items:start}
+.tq-cot{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tq-k{background:#fff;border:1px solid var(--vien);border-radius:6px;min-width:0;overflow:hidden}
+.tq-k h3{margin:0;padding:10px 16px;border-bottom:1px solid var(--vien);font-size:12px;font-weight:600;color:#344054;text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fafbfc}
+.tq-k h3 a{font-size:12.5px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--phu);text-decoration:none;white-space:nowrap}.tq-k h3 a:hover{color:var(--chu);text-decoration:underline}
+.tq-k h3 .dem{font-variant-numeric:tabular-nums;color:var(--phu)}.tq-k h3 .chu-giai{text-transform:none;letter-spacing:0;font-weight:500}
+.tq-k .bd{padding:12px 16px 8px}
+.tq-d{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:9px 16px;font-size:13.5px;line-height:1.4;cursor:pointer}
+.tq-d+.tq-d{border-top:1px solid #eef0f3}.tq-d:hover{background:#f9fafb}.tq-d.tinh{cursor:default}.tq-d.tinh:hover{background:none}
+.tq-d .c{min-width:0;flex:1}.tq-d .t{font-weight:500}.tq-d .s,.tq-bang .s{font-size:12px;color:var(--phu)}
+.tq-d .r{flex:none;text-align:right;font-size:12.5px;white-space:nowrap;color:#475467;font-variant-numeric:tabular-nums}
+.m-tre{color:#b42318!important;font-weight:600}.m-sap{color:#b54708!important;font-weight:600}.m-kt{color:#344054!important;font-weight:600}.m-chot{color:var(--xanh)!important;font-weight:600}
+.tq-bang{width:100%;border-collapse:collapse;font-size:13.5px}
+.tq-bang tr{cursor:pointer}.tq-bang tr+tr td{border-top:1px solid #eef0f3}.tq-bang tr:hover td{background:#f9fafb}
+.tq-bang td{padding:8px 16px;vertical-align:top;line-height:1.4}.tq-bang td.ng{width:1%;white-space:nowrap;color:var(--phu);padding-right:4px;font-variant-numeric:tabular-nums}
+.tq-bang td.tien{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}.tq-bang td.tien.thu{color:var(--xanh)}
+.tq-rong{padding:14px 16px;font-size:13px;color:var(--phu)}
+@media (max-width:900px){
+  .tq-dau{margin-bottom:12px}.tq-dau h1{font-size:18px}
+  .tq-so{flex-wrap:wrap;margin-bottom:10px}.tq-so>*{flex:1 1 34%;padding:11px 14px}.tq-so .v{font-size:19px}
+  .tq-so.s3>*{flex-basis:26%}
+  .tq-luoi{display:flex;flex-direction:column;align-items:stretch;gap:10px}.tq-so .n,.tq-so .p{white-space:normal}.tq-so .n{line-height:1.35}.tq-cot{display:contents}
+  .tq-k.o1{order:1}.tq-k.o2{order:2}.tq-k.o3{order:3}.tq-k.o4{order:4}.tq-k.o5{order:5}.tq-k.o6{order:6}.tq-k.o7{order:7}
+  .tq-d{padding:9px 14px}.tq-k h3{padding:10px 14px}.tq-bang td{padding:8px 14px}.tq-bang td.ng{padding-right:2px}
+}
 </style>
 </head>
 <body>
@@ -391,7 +426,8 @@ async function chayMoi(duong, tham) {
 }
 
 /* ---------- biểu đồ cột thu – chi theo tháng (SVG) ---------- */
-function bieuDoThang(thu, chi) {
+function bieuDoThang(thu, chi, mau) {
+  mau = mau || ['#f6c700', '#1f2329'];
   const nam = new Date().getFullYear(), T = Array.from({ length: 12 }, (_, i) => ({ t: i + 1, thu: 0, chi: 0 }));
   thu.forEach(x => { if ((x.ngay || '').startsWith(nam)) T[+x.ngay.slice(5, 7) - 1].thu += x.tien; });
   chi.forEach(x => { if ((x.ngay || '').startsWith(nam)) T[+x.ngay.slice(5, 7) - 1].chi += x.tien; });
@@ -402,40 +438,54 @@ function bieuDoThang(thu, chi) {
   for (let i = 0; i <= 4; i++) { const y = 10 + (H - b - 10) * i / 4, v = dinh * (1 - i / 4); s += `<line x1="${l}" x2="${W - 4}" y1="${y}" y2="${y}" stroke="#eef0f3"/><text x="${l - 6}" y="${y + 4}" text-anchor="end">${trieu(v).replace(' tr', '')}</text>`; }
   T.forEach((x, i) => {
     const cx = l + cw * i + cw / 2, hTh = (H - b - 10) * x.thu / dinh, hCh = (H - b - 10) * x.chi / dinh;
-    s += `<rect x="${cx - bw - 1}" y="${H - b - hTh}" width="${bw}" height="${hTh}" rx="3" fill="#f6c700"><title>Tháng ${x.t} – thu ${vnd(x.thu)}</title></rect>`;
-    s += `<rect x="${cx + 1}" y="${H - b - hCh}" width="${bw}" height="${hCh}" rx="3" fill="#1f2329"><title>Tháng ${x.t} – chi ${vnd(x.chi)}</title></rect>`;
+    s += `<rect x="${cx - bw - 1}" y="${H - b - hTh}" width="${bw}" height="${hTh}" rx="1" fill="${mau[0]}"><title>Tháng ${x.t} – thu ${vnd(x.thu)}</title></rect>`;
+    s += `<rect x="${cx + 1}" y="${H - b - hCh}" width="${bw}" height="${hCh}" rx="1" fill="${mau[1]}"><title>Tháng ${x.t} – chi ${vnd(x.chi)}</title></rect>`;
     s += `<text x="${cx}" y="${H - 6}" text-anchor="middle">T${x.t}</text>`;
   });
   return s + '</svg>';
 }
 
 /* ---------- Tổng quan ---------- */
+/* 0.7.40 (anh Khuê 08/12/2026: "nhìn AI quá, không chuyên nghiệp"): trình bày kiểu bảng điều hành: hai dải số liệu kẻ ô, khối danh sách gọn, chữ trạng thái thay nhãn tròn, bỏ lời chào và chữ hướng dẫn */
+const tqO = (n, v, p, link, cls) => `<${link ? `a href="${link}"` : 'div'}${cls ? ` class="${cls}"` : ''}><div class="n">${n}</div><div class="v">${v}</div>${p ? `<div class="p">${p}</div>` : ''}</${link ? 'a' : 'div'}>`;
+const tqK = (tieu, phai, than, cls) => `<section class="tq-k ${cls || ''}"><h3><span>${tieu}</span>${phai || ''}</h3>${than}</section>`;
+const tqRong = t => `<div class="tq-rong">${t}</div>`;
+function tqHan(v) {
+  if (!v.han) return '';
+  const hn = homNay();
+  if (v.tt !== 'Xong' && v.tt !== 'Tạm dừng' && v.han < hn) return `<span class="m-tre">Trễ ${cachNgay(v.han, hn)} ngày</span>`;
+  return `<span class="${v.tt !== 'Xong' && v.han <= congNgay(2) ? 'm-sap' : ''}">${v.han === hn ? 'Hôm nay' : 'Hạn ' + ngayNgan(v.han)}</span>`;
+}
 TRANG['#/'] = async nd => {
   const [d, tc] = await Promise.all([goi('trangChu'), ME.quyen.thuchi ? goi('thuChi') : Promise.resolve(null)]);
-  const hom = new Date(), chao = hom.getHours() < 11 ? 'Chào buổi sáng' : hom.getHours() < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
-  let h = tieuDe(`${chao}, ${esc(String(ME.ten).split(' ').pop())}`, `Số liệu Excel đọc lúc ${esc(d.luc || '')}`);
-  h += '<div class="luoi">';
+  const nam = new Date().getFullYear(), thg = d.thang ? +d.thang.slice(5) : new Date().getMonth() + 1, v = d.viec;
+  const thu = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][new Date().getDay()];
+  let h = `<div class="tq"><div class="tq-dau"><h1>Tổng quan</h1><span>${thu}, ${ngay(homNay())}${d.luc ? ' · Số liệu Excel ' + esc(String(d.luc).replace(ngay(homNay()) + ' ', 'lúc ')) : ''}</span></div>`;
   if (d.thu_thang != null) {
-    h += `<div class="kpi"><div class="nhan">Tổng thu ${new Date().getFullYear()}</div><div class="so">${trieu(d.tong_thu)}</div><div class="them">Tháng ${+d.thang.slice(5)}: ${trieu(d.thu_thang)}</div></div>`;
-    h += `<div class="kpi toi"><div class="nhan">Tổng chi ${new Date().getFullYear()}</div><div class="so">${trieu(d.tong_chi)}</div><div class="them">Tháng ${+d.thang.slice(5)}: ${trieu(d.chi_thang)}</div></div>`;
-    if (d.lai) { CACHE.lai = d.lai; CACHE.laiChi = d.tong_chi; h += `<a class="kpi ${d.lai.hien_tai < 0 ? 'do' : 'xanh'}" href="javascript:void 0" onclick="moLai()"><div class="nhan">Tổng lãi hiện tại</div><div class="so">${trieu(d.lai.hien_tai)}</div><div class="them" style="font-size:13.5px;color:var(--chu)">Lãi dự kiến: <b>${trieu(d.lai.du_kien)}</b></div><div class="them">Bấm để xem cách tính</div></a>`; }
-    h += `<a class="kpi do" href="#/cong-no"><div class="nhan">Còn phải thu</div><div class="so">${trieu(d.con_phai_thu)}</div><div class="them">Theo sổ thu</div></a>`;
+    let o = tqO('Tổng thu ' + nam, trieu(d.tong_thu), `Tháng ${thg}: ${trieu(d.thu_thang)}`, '#/thu-chi') + tqO('Tổng chi ' + nam, trieu(d.tong_chi), `Tháng ${thg}: ${trieu(d.chi_thang)}`, '#/thu-chi');
+    if (d.lai) { CACHE.lai = d.lai; CACHE.laiChi = d.tong_chi; o += `<a href="javascript:void 0" onclick="moLai()" title="Xem cách tính lãi"><div class="n">Lãi hiện tại</div><div class="v${d.lai.hien_tai < 0 ? ' am' : ''}">${trieu(d.lai.hien_tai)}</div><div class="p">Dự kiến: ${trieu(d.lai.du_kien)}</div></a>`; }
+    o += tqO('Còn phải thu', trieu(d.con_phai_thu), 'Theo sổ thu', '#/cong-no');
+    h += `<div class="tq-so">${o}</div>`;
   }
-  h += `<a class="kpi xanh" href="#/cong-trinh"><div class="nhan">Công trình đang làm</div><div class="so">${d.cong_trinh.dang_lam}<span style="font-size:15px;color:var(--phu)"> / ${d.cong_trinh.tong}</span></div><div class="them">${d.cua_toi.length ? d.cua_toi.length + ' công trình của tôi' : 'Năm ' + new Date().getFullYear()}${d.cong_trinh.tam_dung ? ' · ' + d.cong_trinh.tam_dung + ' tạm dừng' : ''}</div></a>`;
-  h += '</div>';
-  const d3 = trangChuDot3(d);
-  h += d3.kpi;
-  if (d.he_thong && d.he_thong.muc > 0) h += `<a class="canh" href="#/he-thong">${ic('hethong')}<span><b>Hệ thống:</b> ${esc(d.he_thong.tieu_de)} · bấm để xem số đo</span></a>`;
-  (d.canh_bao || []).forEach(c => h += `<div class="canh">${ic('canh')}<span>${esc(c)}</span></div>`);
-  h += '<div class="hai"><div>';
-  if (tc) h += `<div class="the"><h3>Thu – chi theo tháng<span class="chu-giai"><span><i style="background:#f6c700"></i>Thu</span><span><i style="background:#1f2329"></i>Chi</span></span></h3>${bieuDoThang(tc.thu, tc.chi)}</div>`;
-  if (tc) { const gan = tc.thu.map(x => ({ ...x, l: 'Thu' })).concat(tc.chi.map(x => ({ ...x, l: 'Chi' }))).filter(x => (x.ngay || '') <= homNay()).sort((a, b) => (b.ngay || '').localeCompare(a.ngay || '')).slice(0, 8);
-    h += `<div class="the"><h3>Giao dịch gần đây<a class="nho" href="#/thu-chi">Xem tất cả →</a></h3>${gan.map(x => `<div class="dong" onclick="location.hash='#/thu-chi'"><div class="chinh"><b>${esc(x.noi_dung)}</b><div class="nho">${ngay(x.ngay)}${x.nguoi_chi ? ' · ' + esc(x.nguoi_chi) : ''}</div></div><b class="so" style="color:${x.l === 'Thu' ? 'var(--xanh)' : 'var(--chu)'}">${x.l === 'Thu' ? '+' : '−'}${vnd(x.tien)}</b></div>`).join('')}</div>`; }
-  h += d3.trai + '</div><div>' + d3.phai;
-  if (d.cho_duyet != null) h += `<a class="kpi" href="#/cho-duyet" style="margin-bottom:16px"><div class="nhan">${ic('duyet', 'width:16px;height:16px')}Chờ duyệt</div><div class="so">${d.cho_duyet}</div></a>`;
-  h += `<div class="the"><h3>Hạn nộp 30 ngày tới</h3>${(d.han_nop || []).map(x => `<div class="dong"><span>${esc(x.loai)} ${esc(x.ky)}</span><span class="tag t-dang">${ngay(x.han)}</span></div>`).join('') || '<div class="rong nho">Chưa có hạn nộp nào</div>'}</div>`;
-  h += `<div class="the"><h3>Công trình của tôi</h3>${d.cua_toi.map(x => `<div class="dong" onclick="location.hash='#/ct?ma=${x.ma}'"><div class="chinh"><div class="ma">Nhận ${ngay(x.ngay_nhan) || '—'}${x.vai ? ' · ' + esc(x.vai) : ''}</div><b>${esc(x.ten)}</b></div>${tag(x.trang_thai)}</div>`).join('') || '<div class="rong nho">Chưa được phân công công trình nào</div>'}</div>`;
-  h += '</div></div>';
+  let o2 = tqO('Công trình đang làm', `${d.cong_trinh.dang_lam}<small> / ${d.cong_trinh.tong}</small>`, [d.cong_trinh.tam_dung ? d.cong_trinh.tam_dung + ' tạm dừng' : '', d.cua_toi.length ? d.cua_toi.length + ' của tôi' : ''].filter(Boolean).join(' · '), '#/cong-trinh');
+  if (v) o2 += tqO('Việc của tôi', v.mo, 'Đang mở', '#/viec?tab=toi') + tqO('Quá hạn', `<span class="${v.tre ? 'm-tre' : ''}">${v.tre}</span>`, '', '#/viec?tab=toi') + tqO('Hạn 7 ngày', v.sap, '', '#/viec?tab=toi') + tqO('Chờ tôi kiểm tra', v.cho_kt, '', '#/viec?tab=toi');
+  if (d.cho_duyet != null) o2 += tqO('Chờ duyệt', d.cho_duyet, '', '#/cho-duyet');
+  h += `<div class="tq-so${1 + (v ? 4 : 0) + (d.cho_duyet != null ? 1 : 0) >= 5 ? ' s3' : ''}">${o2}</div>`;
+  if (d.he_thong && d.he_thong.muc > 0) h += `<a class="canh tq-canh" href="#/he-thong">${ic('hethong')}<span>Hệ thống: ${esc(d.he_thong.tieu_de)}</span></a>`;
+  (d.canh_bao || []).forEach(c => h += `<div class="canh tq-canh">${ic('canh')}<span>${esc(c)}</span></div>`);
+  const MUC = { 'do': ['m-tre', 'Trễ'], cam: ['m-sap', 'Sắp hạn'], vang: ['m-kt', 'Kiểm tra'], xanh: ['m-chot', 'Chốt'] };
+  const nhac = tqK('Cần chú ý', (d.nhac || []).length ? `<span class="dem">${d.nhac.length}</span>` : '', (d.nhac || []).map(n => `<div class="tq-d" onclick="${n.viec ? `moViec('${n.viec}')` : `location.hash='#/ct?ma=${n.ct}'`}"><div class="c">${esc(n.chu)}</div><span class="r ${(MUC[n.muc] || ['', ''])[0]}">${(MUC[n.muc] || ['', n.muc])[1]}</span></div>`).join('') || tqRong('Không có việc trễ, sắp hạn hay chờ kiểm tra'), 'o1');
+  const viec = v && v.ds.length ? tqK('Việc của tôi', '<a href="#/viec?tab=toi">Xem tất cả</a>', v.ds.map(x => `<div class="tq-d" onclick="moViec('${x.ma}')"><div class="c"><div class="t">${esc(x.ten)}</div><div class="s">${esc(tenNgan(x.nguoi) || 'Chưa giao ai')}${x.moc ? ' · ' + esc(x.moc) : ''}${x.cl_n ? ' · ' + x.cl_x + '/' + x.cl_n + ' bước' : ''}</div></div><div class="r"><div>${tqHan(x)}</div><div class="s">${esc(x.tt)}</div></div></div>`).join(''), 'o2') : '';
+  const han = tqK(`Hạn nộp 30 ngày tới`, '', (d.han_nop || []).map(x => `<div class="tq-d tinh"><div class="c">${esc(x.loai)} ${esc(x.ky)}</div><span class="r${x.han <= congNgay(7) ? ' m-sap' : ''}">${ngay(x.han)}</span></div>`).join('') || tqRong('Không có hạn nộp'), 'o3');
+  let bd = '', gd = '';
+  if (tc) {
+    bd = tqK(`Thu, chi theo tháng ${nam}`, '<span class="chu-giai"><span><i style="background:#1f2329"></i>Thu</span><span><i style="background:#c3c8d0"></i>Chi</span></span>', `<div class="bd">${bieuDoThang(tc.thu, tc.chi, ['#1f2329', '#c3c8d0'])}</div>`, 'o4');
+    const gan = tc.thu.map(x => ({ ...x, l: 'Thu' })).concat(tc.chi.map(x => ({ ...x, l: 'Chi' }))).filter(x => (x.ngay || '') <= homNay()).sort((a, b) => (b.ngay || '').localeCompare(a.ngay || '')).slice(0, 8);
+    gd = tqK('Giao dịch gần đây', '<a href="#/thu-chi">Xem sổ thu chi</a>', gan.length ? `<table class="tq-bang"><tbody>${gan.map(x => `<tr onclick="location.hash='#/thu-chi'"><td class="ng">${ngayNgan(x.ngay)}</td><td>${esc(x.noi_dung)}${x.nguoi_chi ? `<span class="s"> · ${esc(x.nguoi_chi)}</span>` : ''}</td><td class="tien ${x.l === 'Thu' ? 'thu' : ''}">${x.l === 'Thu' ? '+' : '−'}${vnd(x.tien)}</td></tr>`).join('')}</tbody></table>` : tqRong('Chưa có giao dịch'), 'o5');
+  }
+  const ct = tqK('Công trình của tôi', '', d.cua_toi.map(x => `<div class="tq-d" onclick="location.hash='#/ct?ma=${x.ma}'"><div class="c"><div class="t">${esc(x.ten)}</div><div class="s">${x.vai ? esc(x.vai) + ' · ' : ''}nhận ${ngay(x.ngay_nhan) || '—'}</div></div><span class="r ${x.trang_thai === 'Đã xong' ? 'm-chot' : x.trang_thai === 'Hủy' ? 'm-tre' : ''}">${esc(x.trang_thai || '')}</span></div>`).join('') || tqRong('Chưa được phân công công trình nào'), 'o6');
+  const hd = (d.hoat_dong || []).length ? tqK('Hoạt động gần đây', '', d.hoat_dong.map(x => `<div class="tq-d${x.ma_viec || x.ma_ct ? '' : ' tinh'}"${x.ma_viec ? ` onclick="moViec('${x.ma_viec}')"` : x.ma_ct ? ` onclick="location.hash='#/ct?ma=${x.ma_ct}'"` : ''}><div class="c"><div class="t">${esc(tenNgan(x.nguoi))} ${esc(x.viec)}</div><div class="s">${esc(x.chi_tiet)}${x.ten_ct ? ' · ' + esc(x.ten_ct) : ''}</div></div><span class="r s">${esc(lucNgan(x.luc))}</span></div>`).join(''), 'o7') : '';
+  h += `<div class="tq-luoi"><div class="tq-cot">${bd}${gd}${hd}</div><div class="tq-cot">${nhac}${viec}${han}${ct}</div></div></div>`;
   nd.innerHTML = h;
 };
 
@@ -1799,20 +1849,6 @@ function ctDot3Trai(x) {
 }
 const ctDot3Phai = x => `<div class="the"><h3>Hoạt động gần đây</h3>${x.hoat_dong.map(h => dongHD(h, false)).join('') || '<div class="rong nho">Chưa có hoạt động</div>'}</div>`;
 
-/* phần thêm vào trang Tổng quan */
-function trangChuDot3(d) {
-  const v = d.viec; if (!v) return { kpi: '', trai: '', phai: '' };
-  const kpi = `<div class="luoi"><a class="kpi" href="#/viec?tab=toi"><div class="nhan">Việc của tôi</div><div class="so">${v.mo}</div><div class="them">đang mở</div></a>
-    <a class="kpi ${v.tre ? 'do' : 'xanh'}" href="#/viec?tab=toi"><div class="nhan">Quá hạn</div><div class="so">${v.tre}</div><div class="them">${v.tre ? 'cần xử lý trước' : 'không có việc trễ'}</div></a>
-    <a class="kpi toi" href="#/viec?tab=toi"><div class="nhan">Hạn trong 7 ngày</div><div class="so">${v.sap}</div></a>
-    <a class="kpi" href="#/viec?tab=toi"><div class="nhan">Chờ tôi kiểm tra</div><div class="so">${v.cho_kt}</div><div class="them">${v.cho_kt ? 'bấm để xác nhận xong' : ''}</div></a></div>`;
-  const mau = { 'do': 't-huy', cam: 't-dang', vang: 't-vang', xanh: 't-xong' };
-  const phai = (!(d.nhac || []).length ? '<div class="the uu nho" style="padding:12px 16px">Không có việc trễ, sắp hạn hay chờ kiểm tra.</div>' : `<div class="the uu"><h3>Cần chú ý <span class="chip">${d.nhac.length}</span></h3>${d.nhac.map(n => `<div class="dong" onclick="${n.viec ? `moViec('${n.viec}')` : `location.hash='#/ct?ma=${n.ct}'`}"><span>${esc(n.chu)}</span><span class="tag ${mau[n.muc]}" style="flex:none">${n.muc === 'do' ? 'trễ' : n.muc === 'cam' ? 'sắp hạn' : n.muc === 'vang' ? 'kiểm tra' : 'chốt'}</span></div>`).join('')}</div>`) +
-    (v.ds.length ? `<div class="the uu"><h3>Việc của tôi<a class="nho" href="#/viec?tab=toi">Xem tất cả →</a></h3>${v.ds.map(dongViec).join('')}</div>` : '');
-  const trai = (d.hoat_dong || []).length ? `<div class="the cuoi"><h3>Hoạt động gần đây</h3>${d.hoat_dong.map(h => dongHD(h, true)).join('')}</div>` : '';
-  return { kpi, trai, phai };
-}
-
 /* ---------- trang Tiến độ ---------- */
 let TDLOC = '';
 TRANG['#/tien-do'] = async nd => {
@@ -2104,7 +2140,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.39 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.40 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
