@@ -89,7 +89,7 @@ label{display:block;font-size:12.5px;color:var(--phu);font-weight:500;margin:10p
   #dau img{width:32px;height:32px;border-radius:7px;background:#fff;padding:2px}#dau b{flex:1;font-size:15px}
   main{margin:0;padding:16px 16px calc(84px + env(safe-area-inset-bottom))}
   .luoi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:13px 14px}.kpi .so{font-size:19px}
-  .hai{grid-template-columns:1fr}
+  .hai{grid-template-columns:minmax(0,1fr)}.hai .the{min-width:0}
   .tieude h1{font-size:19px}
   #duoi{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--vien);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   #duoi a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--phu);text-decoration:none;font-weight:600;padding:4px 0;border-radius:8px}
@@ -105,7 +105,7 @@ label{display:block;font-size:12.5px;color:var(--phu);font-weight:500;margin:10p
   .bang.ds-ct td.tt{order:-2;align-self:flex-start;margin-top:1px}.bang.ds-ct tr:after{content:'';order:-1;flex:1 1 100%;height:0;margin-top:-4px}.bang.ds-ct td:empty{display:none}.bang.ds-ct td.rong{flex:1 1 100%;text-align:center}
   #timCT{flex:1 1 100%!important}
   main .pc-vai{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #plXem .tag,.tieude .tag{white-space:normal;border-radius:12px;overflow-wrap:anywhere}
+  #plXem .tag,.tieude .tag,#theDauDN .tag,.doitac .tag{white-space:normal;border-radius:12px;overflow-wrap:anywhere}
 }
 #sheet{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:15;display:none;align-items:flex-end}
 #sheet>div{background:#fff;width:100%;border-radius:16px 16px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
@@ -227,10 +227,11 @@ function khoiDong() {
   google.accounts.id.prompt();
 }
 /* ---------- tải nhanh: hiện số liệu lần trước ngay, cập nhật ngầm ---------- */
-const DOC = new Set(['ctDaXoa', 'me', 'trangChu', 'congTrinh', 'ctChiTiet', 'thuChi', 'congNo', 'vanPhong', 'danhBa', 'heSo', 'doiTac', 'choDuyet', 'fileCT', 'nguoiChiTiet', 'bangLuong', 'chiTraKPI', 'viec', 'viecChiTiet', 'tienDo', 'hieuSuat', 'mauMoc', 'mauQuyTrinh', 'tinhTrang']);
+const DOC = new Set(['ctDaXoa', 'me', 'trangChu', 'congTrinh', 'ctChiTiet', 'thuChi', 'congNo', 'vanPhong', 'danhBa', 'heSo', 'doiTac', 'choDuyet', 'fileCT', 'nguoiChiTiet', 'bangLuong', 'chiTraKPI', 'viec', 'viecChiTiet', 'tienDo', 'hieuSuat', 'mauMoc', 'mauQuyTrinh', 'tinhTrang', 'diTet']);
 let NHANH = false, TRUNG = false, EMAIL = '', LUOT = 0;
 const luuDoc = k => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } };
-const luuGhi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { try { Object.keys(localStorage).filter(x => x.startsWith('ktc:')).forEach(x => localStorage.removeItem(x)); } catch (e2) {} } };
+/* 0.7.39: máy hết chỗ lưu thì bỏ số liệu chi tiết từng công trình, từng người trước rồi lưu lại; vẫn không được mới xóa hết */
+const luuGhi = (k, v) => { const s = JSON.stringify(v); try { localStorage.setItem(k, s); } catch (e) { try { Object.keys(localStorage).filter(x => x.startsWith('ktc:') && /:(ctChiTiet|nguoiChiTiet|viecChiTiet|fileCT):/.test(x)).forEach(x => localStorage.removeItem(x)); localStorage.setItem(k, s); } catch (e2) { try { Object.keys(localStorage).filter(x => x.startsWith('ktc:')).forEach(x => localStorage.removeItem(x)); } catch (e3) {} } } };
 /* Số liệu lưu sẵn trên máy (để mở nhanh): xóa khi đăng xuất, khi đổi tài khoản, hoặc khi quá 7 ngày không mở app */
 const HAN_LUU = 7 * 864e5;
 const xoaLuuMay = giu => { try { Object.keys(localStorage).filter(k => k.startsWith('ktc:') && !(giu && k.startsWith(giu))).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
@@ -385,7 +386,7 @@ async function dinhTuyen(moi) {
 async function chayMoi(duong, tham) {
   const can = { '#/': ['trangChu'].concat(ME.quyen.thuchi ? ['thuChi'] : []), '#/cong-trinh': ['congTrinh'], '#/thu-chi': ['thuChi', 'congTrinh'], '#/cong-no': ['congNo'], '#/van-phong': ['vanPhong'],
     '#/cho-duyet': ['choDuyet', 'congTrinh'], '#/danh-ba': ['danhBa'], '#/he-so': ['doiTac'], '#/di-tet': ['diTet'], '#/ct': ['ctChiTiet'], '#/nguoi': ['nguoiChiTiet'], '#/bang-luong': ['bangLuong'], '#/chi-tra-kpi': ['chiTraKPI'], '#/viec': ['viec'], '#/tien-do': ['tienDo'], '#/hieu-suat': ['hieuSuat', 'tienDo'], '#/mau': ['mauQuyTrinh'], '#/he-thong': ['tinhTrang'] }[duong] || [];
-  const qq = new URLSearchParams(tham || ''), p = duong === '#/ct' || duong === '#/nguoi' ? { ma: qq.get('ma') } : duong === '#/bang-luong' ? { thang: qq.get('thang') || homNay().slice(0, 7) } : {};
+  const qq = new URLSearchParams(tham || ''), p = duong === '#/ct' || duong === '#/nguoi' ? { ma: qq.get('ma') } : duong === '#/di-tet' ? (qq.get('nam') ? { nam: +qq.get('nam') } : {}) : duong === '#/bang-luong' ? { thang: qq.get('thang') || homNay().slice(0, 7) } : {};
   await Promise.all(can.map(a => goi(a, p, true)));
 }
 
@@ -711,8 +712,9 @@ TRANG['#/cho-duyet'] = async nd => {
     choLuu = tat.filter(r => r['Mốc tiến độ'] === MOC_LF && r['Trạng thái (chờ/duyệt/bỏ)'] === 'duyệt' && !String(r['Kết quả'] || '').trim()).length,
     them = [dem(MOC_CTM) ? `${dem(MOC_CTM)} công trình mới` : '', dem(MOC_TM) ? `${dem(MOC_TM)} thư mục Drive cần tạo` : '', dem(MOC_LF) ? `${dem(MOC_LF)} file cần lưu` : '', dem(MOC_DX) ? `${dem(MOC_DX)} đề xuất thay đổi` : ''].filter(Boolean).join(', '),
     dxXong = tat.filter(r => r['Mốc tiến độ'] === MOC_DX && r['Trạng thái (chờ/duyệt/bỏ)'] !== 'chờ').slice(-12).reverse(), dxCho = tat.filter(r => r['Mốc tiến độ'] === MOC_DX && r['Trạng thái (chờ/duyệt/bỏ)'] === 'duyệt' && !String(r['Kết quả'] || '').trim()).length;
+  const lf = CACHE.lf = ds.filter(r => r['Mốc tiến độ'] === MOC_LF), lfRo = lf.filter(lfRoCT), gomLF = sua && lf.length > 3;   // 0.7.39: nhiều file Zalo chờ lưu thì gom một thẻ, duyệt hoặc bỏ một lần
   nd.innerHTML = tieuDe('Chờ duyệt', `${ds.length} mục${them ? `, trong đó ${them}` : ''} · tiến độ lấy từ nhóm Zalo và trang web`)
-    + (choLuu ? `<div class="the nho" id="choLuu">${choLuu} file anh đã duyệt đang chờ lượt đọc Zalo kế tiếp (21h hoặc 9h15) tải về, lưu vào thư mục công trình.</div>` : '') + (ds.map(r => {
+    + (choLuu ? `<div class="the nho" id="choLuu">${choLuu} file anh đã duyệt đang chờ lượt đọc Zalo kế tiếp (21h hoặc 9h15) tải về, lưu vào thư mục công trình.</div>` : '') + (ds.filter(r => !gomLF || r['Mốc tiến độ'] !== MOC_LF).map(r => {
     if (r['Mốc tiến độ'] === MOC_CTM) return theCTM(r, sua);
     if (r['Mốc tiến độ'] === MOC_LF) return theLF(r, sua, dsCT || []);
     if (r['Mốc tiến độ'] === MOC_DX) return theDX(r, sua);
@@ -720,10 +722,25 @@ TRANG['#/cho-duyet'] = async nd => {
     return `<div class="the"><div class="nho"><span class="ma">${esc(r['Mã CT'])}</span> · ${tm ? `<span class="chip" style="background:var(--vangnhat);color:#7a5a00">${MOC_TM}</span>` : esc(r['Nguồn (Zalo/web)'])} · ${esc(r['Thời điểm gốc'])}</div>
     <p style="border-left:3px solid var(--vang);padding-left:10px;color:var(--phu)">${esc(r['Trích dẫn gốc'])}</p>${tm ? '<label>Tên thư mục (sửa được trước khi duyệt; muốn tạo trong thư mục con thì thêm "Tùng/" ở đầu)</label>' : ''}<textarea id="nd_${ma}" rows="2">${esc(giaTri)}</textarea>${tm ? ghiTM(r, ma) : ''}
     ${sua ? `<p class="hang" style="margin:10px 0 0;justify-content:flex-end"><button class="nut phu" style="flex:none" onclick="duyet('${ma}','bỏ')">Bỏ</button><button class="nut" style="flex:none" id="dy_${ma}" onclick="duyet('${ma}','duyệt',${tm ? 1 : 0})">${tm ? (r._tm && r._tm.co ? 'Duyệt, gắn thư mục có sẵn' : 'Duyệt, tạo thư mục') : 'Duyệt'}</button></p>` : ''}</div>`;
-  }).join('') || '<div class="the rong">Không có mục nào chờ duyệt</div>')
+  }).join('') || (gomLF ? '' : '<div class="the rong">Không có mục nào chờ duyệt</div>'))
+    + (gomLF ? `<div class="the" id="lfGop"><div style="display:flex;justify-content:space-between;gap:8px 10px;align-items:center;flex-wrap:wrap"><b>📎 ${lf.length} file từ Zalo chờ lưu</b>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="nut phu" style="flex:none" onclick="document.getElementById('lfDS').classList.toggle('an')">Xem từng file</button><button class="nut phu" style="flex:none" onclick="duyetHetLF('bỏ')">Bỏ cả ${lf.length}</button>${lfRo.length ? `<button class="nut" style="flex:none" onclick="duyetHetLF('duyệt')">Duyệt lưu ${lfRo.length} file</button>` : ''}</span></div>
+      ${lf.length > lfRo.length ? `<p class="nho" style="margin:8px 0 0">${lf.length - lfRo.length} file chưa rõ công trình: bấm "Xem từng file" để chọn công trình rồi duyệt.</p>` : ''}</div><div id="lfDS" class="an">${lf.map(r => theLF(r, sua, dsCT || [])).join('')}</div>` : '')
     + (dxXong.length ? `<details class="the" id="dxXong"><summary style="cursor:pointer;font-weight:600">Đề xuất đã xử lý gần đây (${dxXong.length})${dxCho ? ` · ${dxCho} mục đã duyệt đang chờ Claude làm` : ''}</summary>${dxXong.map(r => `<div class="nho" style="border-top:1px solid var(--vien);padding:8px 0 2px;margin-top:8px"><b>${r['Trạng thái (chờ/duyệt/bỏ)'] === 'duyệt' ? 'Đã duyệt' : 'Đã bỏ'}</b>${r['Mã CT'] ? ` · <a href="#/ct?ma=${esc(r['Mã CT'])}">${esc(r['Mã CT'])}</a>` : ''} · ${esc(r['Nội dung đề xuất'])}<br>${r['Trạng thái (chờ/duyệt/bỏ)'] === 'duyệt' ? (String(r['Kết quả'] || '').trim() ? 'Kết quả: ' + esc(r['Kết quả']) : 'Chờ Claude làm ở lượt làm việc tới') : ''}</div>`).join('')}</details>` : '');
   if (sua) ds.filter(r => r['Mốc tiến độ'] === MOC_CTM).forEach(r => { duLieuGoiY().then(g => goiY($('#moi_' + r['Mã dòng']), g.moi)).catch(() => {}); });
 };
+const lfRoCT = r => !!(r['Mã CT'] && r._ct_ten && r._ct_co_tm);
+async function duyetHetLF(tt) {
+  const lf = CACHE.lf || [], ds = tt === 'duyệt' ? lf.filter(lfRoCT) : lf;
+  if (!ds.length || !confirm(tt === 'duyệt' ? `Duyệt lưu ${ds.length} file vào đúng thư mục công trình? Lượt đọc Zalo kế tiếp (21h hoặc 9h15) tải về và lưu.` : `Bỏ cả ${ds.length} file đang chờ? Không lưu file nào trong số này.`)) return;
+  bao('Đang lưu…', 90000); let ok = 0, loi = '';
+  for (let i = 0; i < ds.length; i += 8) {      // mỗi lượt gọi máy xử lý nhận tối đa 8 thao tác ghi
+    const kq = await Promise.allSettled(ds.slice(i, i + 8).map(r => goi('duyet', { ma: r['Mã dòng'], trang_thai: tt, thu_muc: r['Thư mục lưu'] || '', kiem_tra: String(r['Claude kiểm tra'] || '') === 'x' })));
+    kq.forEach(k => { if (k.status === 'fulfilled') ok++; else loi = (k.reason && k.reason.message) || 'có lỗi'; });
+  }
+  bao(`${tt === 'duyệt' ? 'Đã duyệt' : 'Đã bỏ'} ${ok}/${ds.length} file${loi ? ' · ' + loi : ''}`, 6000);
+  await dinhTuyen(true);
+}
 /* 0.7.17: thẻ "Đề xuất": việc Claude rà ra cần đổi. Việc rõ ràng app làm ngay khi duyệt; việc khác Claude làm ở lượt sau rồi ghi kết quả */
 function theDX(r, sua) {
   const ma = esc(r['Mã dòng']), app = r._app_lam;
@@ -877,7 +894,7 @@ function dongTT(r, sua) {
   return `<div class="dong"><div class="chinh"><b>${esc(r['Loại việc'] || '')}${r['Loại công trình'] ? ' – ' + esc(r['Loại công trình']) : ''}</b> <span class="ma">${esc(r['Mã HS'])}</span>
     <div class="nho">${[r['Bên nhận'] && 'Bên nhận: ' + r['Bên nhận'], r['Chi chung'] && 'Chi chung: ' + r['Chi chung'], r['Chi tư'] && 'Chi tư: ' + r['Chi tư'], r['Chủ đầu tư'] && 'CĐT: ' + r['Chủ đầu tư'], r['Người thống nhất'] && 'Thống nhất với: ' + r['Người thống nhất'] + (r['Vị trí công tác'] ? ' (' + r['Vị trí công tác'] + ')' : ''), r['Ngày thống nhất'] && 'Ngày ' + ngay(r['Ngày thống nhất']), r['Điều kiện']].filter(Boolean).map(esc).join(' · ')}</div>
     ${r['Nội dung gốc (file Excel)'] ? `<div class="nho" style="font-style:italic">Gốc: ${esc(r['Nội dung gốc (file Excel)'])}</div>` : ''}</div>
-    <div style="text-align:right;flex:none"><b style="font-size:16px">${esc(r['Tỷ lệ %'] == null ? '' : r['Tỷ lệ %'])}${String(r['Tỷ lệ %'] == null ? '' : r['Tỷ lệ %']).trim() && !/%/.test(r['Tỷ lệ %']) ? '%' : ''}</b><div style="margin-top:4px">${/chờ/i.test(r['Trạng thái']) ? '<span class="tag t-dang">Chờ xác nhận</span>' : `<span class="tag t-xong">${esc(r['Trạng thái'] || 'Đã xác nhận')}</span>`}</div>
+    <div style="text-align:right;flex:0 1 auto;max-width:56%;min-width:0;overflow-wrap:anywhere"><b style="font-size:${String(r['Tỷ lệ %'] == null ? '' : r['Tỷ lệ %']).length > 8 ? 13 : 16}px">${esc(r['Tỷ lệ %'] == null ? '' : r['Tỷ lệ %'])}${String(r['Tỷ lệ %'] == null ? '' : r['Tỷ lệ %']).trim() && !/%/.test(r['Tỷ lệ %']) ? '%' : ''}</b><div style="margin-top:4px">${/chờ/i.test(r['Trạng thái']) ? '<span class="tag t-dang">Chờ xác nhận</span>' : `<span class="tag t-xong">${esc(r['Trạng thái'] || 'Đã xác nhận')}</span>`}</div>
     ${sua ? `<div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end">${/chờ/i.test(r['Trạng thái']) ? `<button class="nut phu" onclick="xacNhanHS('${r['Mã HS']}')">Xác nhận</button>` : ''}<button class="nut phu" onclick="moHS('${r['Mã HS']}')">Sửa</button></div>` : ''}</div></div>`;
 }
 TRANG['#/he-so'] = async nd => {
@@ -2087,7 +2104,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.38 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.39 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
