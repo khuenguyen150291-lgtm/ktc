@@ -509,6 +509,19 @@ function goiY(o, ds) {
   hop.addEventListener('mousedown', e => e.preventDefault());
   hop.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; o.value = b.dataset.t; o.dispatchEvent(new Event('input', { bubbles: true })); hop.style.display = 'none'; o.blur(); });
 }
+/* 0.7.42 (anh Khuê 09/12: "trên điện thoại ấn nhập không ra gợi ý như máy tính"): mọi ô có datalist tự chuyển sang goiY (điện thoại không hiện datalist);
+   dsGY: danh sách gợi ý không trùng, hay dùng nhất đứng trước, cùng số lần thì gần đây trước */
+function dsGY(arr) {
+  const dem = new Map(); arr.forEach((t, i) => { t = String(t || '').trim(); if (!t) return; const k = boDauGY(t), c = dem.get(k); if (c) c.n++; else dem.set(k, { t, n: 1, i }); });
+  return [...dem.values()].sort((a, b) => b.n - a.n || a.i - b.i).map(x => x.t);
+}
+function chuyenDatalist(goc) {
+  (goc || document).querySelectorAll('input[list]').forEach(o => {
+    const dl = document.getElementById(o.getAttribute('list')); if (!dl) return;
+    const ds = [...dl.querySelectorAll('option')].map(x => x.value).filter(Boolean); o.removeAttribute('list'); goiY(o, ds);
+  });
+}
+new MutationObserver(() => { if (document.querySelector('input[list]')) chuyenDatalist(); }).observe(document.documentElement, { childList: true, subtree: true });
 /* Mối đã dùng (nhiều công trình nhất đứng trước) + tên hay gọi của đối tác; người đang làm trong Danh bạ */
 async function duLieuGoiY() {
   if (CACHE.gy) return CACHE.gy;
@@ -696,6 +709,8 @@ TRANG['#/thu-chi'] = async nd => {
     <select id="tcThang" style="max-width:220px">${thang.map(t => `<option value="${t}">Tháng ${+t.slice(5)}/${t.slice(0, 4)}</option>`).join('')}<option value="">Cả năm</option></select><div id="tcTong" class="nho" style="flex:2;text-align:right"></div></div>
     <div class="cuon"><table class="bang co-the"><thead><tr><th>Ngày</th><th>Nội dung</th><th>Người chi / nhập</th><th class="r">Thu</th><th class="r">Chi</th></tr></thead><tbody id="tcDS"></tbody></table></div></div>`;
   $('#tcNgay').valueAsDate = new Date();
+  { const tat = d.app.concat(d.chi, d.thu).slice().sort((a, b) => (b.ngay || '').localeCompare(a.ngay || ''));
+    goiY($('#tcND'), dsGY(tat.map(x => x.noi_dung))); goiY($('#tcDT'), dsGY(tat.map(x => x.doi_tuong || x.nguoi_chi))); }
   let loai = '';
   const ve = () => {
     const t = $('#tcThang').value, f = x => !t || (x.ngay || '').startsWith(t);
@@ -753,6 +768,7 @@ TRANG['#/van-phong'] = async nd => {
     document.querySelectorAll('#vpTab button').forEach(b => b.onclick = () => { document.querySelectorAll('#vpTab button').forEach(x => x.classList.toggle('on', x === b)); $('#vpChung').classList.toggle('an', b.dataset.t !== 'chung'); $('#vpQuy').classList.toggle('an', b.dataset.t !== 'quy'); });
   }
   $('#vpNgay').valueAsDate = new Date();
+  goiY($('#vpND'), dsGY((q.dong || []).concat(d.excel || [], d.app || []).slice().sort((a, b) => (b.ngay || '').localeCompare(a.ngay || '')).map(x => x.noi_dung)));
 };
 async function luuVP() {
   const p = { ngay: $('#vpNgay').value, tien: $('#vpTien').value, noi_dung: $('#vpND').value };
@@ -2147,7 +2163,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.41 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.42 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
