@@ -131,6 +131,11 @@ label{display:block;font-size:12.5px;color:var(--phu);font-weight:500;margin:10p
 .moc{display:flex;gap:3px;margin:8px 0}.moc i{flex:1;height:8px;border-radius:99px;background:#e4e7ec}.moc i.x{background:var(--xanh)}.moc i.d{background:var(--vang)}.moc i.t{background:var(--do)}.moc i.q{background:repeating-linear-gradient(135deg,#d5d9e0 0 3px,#fff 3px 6px)}
 .sott{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#eef0f3;color:#475467;flex:none}
 .sott.x{background:var(--xanh);color:#fff}.sott.d{background:var(--vang);color:var(--toi)}.sott.t{background:var(--do);color:#fff}.sott.q{background:#fff;border:1px dashed #98a2b3;color:#98a2b3}
+.mg-cong{font-size:12.5px;font-weight:400;white-space:nowrap}.mg-dau{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.mg-dau b{font-weight:600}.mg-dau>a{white-space:nowrap}.mg-tom{margin:0 0 6px}.mg-tom b{color:var(--chu);font-weight:600}
+.mg-nhom{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 8px;margin-top:8px;background:#f5f6f8;border-radius:6px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#475467;cursor:pointer;user-select:none}.mg-nhom>span:last-child{font-weight:600;letter-spacing:0;text-transform:none;font-size:12.5px;white-space:nowrap}.mg-nhom.het{color:var(--xanh);background:var(--xanhnhat)}.mg-mui{color:var(--phu)}
+.mg-dong{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:8px;border-bottom:1px solid #f0f2f5;cursor:pointer}.mg-dong:last-child{border-bottom:0}.mg-dong:hover{background:#fcfcfd}.mg-dong.hien{background:var(--vangnhat)}
+.mg-cham{width:9px;height:9px;border-radius:50%;background:#d0d5dd;margin-top:5px}.mg-cham.x{background:var(--xanh)}.mg-cham.d{background:var(--vang);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--vang)}.mg-cham.t{background:var(--do)}.mg-cham.q{background:#fff;border:1px dashed #98a2b3;width:7px;height:7px}
+.mg-ten{font-weight:500;line-height:1.35}.mg-dong.x .mg-ten,.mg-dong.q .mg-ten{color:#344054}.mg-vb{font-size:12.5px;color:#475467;overflow-wrap:anywhere;line-height:1.4}.mg-ngay{font-size:12.5px;white-space:nowrap;text-align:right;padding-top:1px}.mg-xong{color:var(--xanh);font-weight:600}
 #hop{position:fixed;inset:0;background:rgba(16,24,40,.5);z-index:14;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 12px}
 #hop>div{background:#fff;border-radius:14px;width:min(700px,100%);padding:18px 20px 20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 #hop h2{margin:0 0 10px;font-size:18px}
@@ -1808,18 +1813,58 @@ function theMoc(x) {
   const them = adm && conLai.length ? `<div class="hang" style="margin-top:${bos.length ? 14 : 0}px;align-items:flex-end">${chon('mocLoai', conLai)}<input id="mocDau" list="dsDau" placeholder="Dấu: để trống là KTC, hoặc tên công ty" style="max-width:260px"><button class="nut${bos.length ? ' phu' : ''}" style="flex:none" onclick="ganMoc('${x.ma}')">${bos.length ? '+ Thêm bộ mốc' : 'Gắn mốc'}</button></div>` : '';
   const dsDau = adm && (x.goi_y_dau || []).length ? `<datalist id="dsDau">${x.goi_y_dau.map(t => `<option value="${esc(t)}">`).join('')}</datalist>` : '';
   if (!bos.length) return `<div class="the" id="theMoc">${dsDau}<h3>Mốc giai đoạn</h3>${adm ? `<p class="nho" style="margin:-6px 0 10px">Chọn bộ mốc cho công trình này. Một công trình gắn được nhiều bộ, mỗi bộ ghi dấu KTC hay dấu công ty khác. Tên các mốc sửa ở mục Mẫu & quy trình.</p>${them}` : '<div class="rong nho">Chưa gắn mốc giai đoạn</div>'}</div>`;
-  return `<div class="the" id="theMoc">${dsDau}<h3><span>Mốc giai đoạn${bos.length > 1 ? ` <span class="chip">${bos.length} bộ</span>` : ''}</span></h3>` + bos.map((b, bi) => {
-    const l = lopMoc(b.moc);
-    return `<div class="bomoc"${bi ? ' style="border-top:1px solid #eaecf0;margin-top:14px;padding-top:14px"' : ''}><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-weight:600">${esc(b.loai)}</b><span class="tag ${b.dau ? 't-vang' : 't-xam'}">${b.dau ? 'dấu ' + esc(b.dau) : 'dấu KTC'}</span>${khungMSC(b.moc)}</span>${adm ? `<a class="nho" href="javascript:void 0" onclick="$('#mocSua${bi}').classList.toggle('an')">Sửa bộ</a>` : ''}</div>
+  const qtBat = localStorage.getItem('ktc_moc_qt') === '1';
+  return `<div class="the" id="theMoc">${dsDau}<h3><span>Mốc giai đoạn${bos.length > 1 ? ` <span class="nho" style="font-weight:400">· ${bos.length} bộ</span>` : ''}</span><span class="mg-cong"><a href="javascript:void 0" onclick="mgMoHet()">${MG_MO_HET ? 'Thu gọn' : 'Mở hết'}</a> · <a href="javascript:void 0" onclick="mgQT()">${qtBat ? 'Ẩn quy trình' : 'Quy trình'}</a></span></h3>` + bos.map((b, bi) => {
+    const l = lopMoc(b.moc), nX = l.filter(c => c === 'x').length, k = b.moc.filter(m => laMSC(m.moc)), db = b.du_bao || {};
+    const tom = [`<b>${nX}/${b.moc.length}</b> mốc`, db.hien_tai ? 'đang ở <b>' + esc(db.hien_tai) + '</b>' : 'đã xong mốc cuối', db.du_bao && db.hien_tai ? 'dự báo xong ' + ngay(db.du_bao) + (db.lech > 0 ? ` <span class="m-tre">trễ ${db.lech} ngày</span>` : db.lech != null ? ' <span style="color:var(--xanh)">kịp hạn</span>' : '') : ''].filter(Boolean).join(' · ');
+    const nhom = mgNhom(b.moc);
+    return `<div class="bomoc"${bi ? ' style="border-top:1px solid var(--vien);margin-top:16px;padding-top:14px"' : ''}><div class="mg-dau"><div style="min-width:0"><b>${esc(b.loai)}</b><div class="nho">${b.dau ? 'Dấu ' + esc(b.dau) : 'Dấu KTC'}${k.length ? ` · muasamcong ${k.filter(m => m.xong).length}/${k.length}` : ''}</div></div>${adm ? `<a class="nho" href="javascript:void 0" onclick="$('#mocSua${bi}').classList.toggle('an')">Sửa bộ</a>` : ''}</div>
       ${adm ? `<div id="mocSua${bi}" class="an" style="margin:10px 0"><div class="hang" style="align-items:flex-end"><div><label>Dấu (để trống là KTC)</label><input id="mocDau${bi}" list="dsDau" value="${esc(b.dau)}" placeholder="Tên công ty"></div><button class="nut phu" style="flex:none" onclick="suaDauBo('${x.ma}',${bi})">Lưu dấu</button></div>
         ${conLai.length ? `<div class="hang" style="margin-top:8px">${chon('mocDoi' + bi, conLai)}<button class="nut phu" style="flex:none" onclick="doiBo('${x.ma}',${bi})">Đổi sang bộ này</button></div>` : ''}
         <p style="margin:8px 0 0"><button class="nut phu" onclick="goBo('${x.ma}',${bi})">Gỡ bộ mốc này</button></p></div>` : ''}
       ${adm && b.khac_mau ? `<p class="nho" style="margin:8px 0;color:var(--cam)">Bộ mốc này khác mẫu hiện tại. <button class="nut phu" style="padding:3px 9px" onclick="capNhatTheoMau('${x.ma}',${bi})">Cập nhật theo mẫu</button></p>` : ''}${adm && b.het_mau ? '<p class="nho" style="margin:8px 0">Bộ mẫu này đã bị xóa, công trình giữ mốc của mình.</p>' : ''}
-      ${mocThanh(b.moc)}<div class="nho" style="margin-bottom:8px">${duBaoChu(b.du_bao)}</div>
-      ${b.moc.map((m, i) => `<div class="dong"${x.sua_moc ? ` onclick="moMoc('${x.ma}',${bi},${m.thu_tu})"` : ' style="cursor:default"'}><div style="display:flex;gap:10px;align-items:center;min-width:0"><span class="sott ${l[i]}">${m.xong ? '✓' : m.thu_tu}</span><div class="chinh">${((d, id) => `<b>${mocHien(m.moc)}</b>${d.con ? ` <span class="chip" style="cursor:pointer" title="Ghi chú" onclick="moVB(event,'${id}')">…</span>` : ''}${d.vb.map(v => `<div class="nho" style="color:var(--chu);overflow-wrap:anywhere">${esc(v.gon)}</div>`).join('')}${d.can.length ? `<div class="nho" style="color:#C15F3C">${esc(d.can.map(v => v.ten).join(', '))} (đề xuất)</div>` : ''}${d.con ? `<div id="${id}" class="nho an" style="overflow-wrap:anywhere">${esc(d.con)}</div>` : ''}`)(dsVB(m), 'vb' + bi + '_' + i)}${(q => q ? `<div class="nho" style="color:var(--phu)">${q}</div>` : '')(qtMoc(b.loai, m.moc))}</div></div>
-      <span style="display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end">${m.xong ? (/^Suy ra/.test(m.ghi_chu) ? '<span class="tag t-xam">đã qua (suy ra)</span>' : `<span class="tag t-xong">xong ${ngayNgan(m.xong)}</span>`) : ''}${m.han ? `<span class="tag ${!m.xong && l[i] === 't' ? 't-huy' : 't-xam'}">hạn ${ngayNgan(m.han)}</span>` : (m.xong ? '' : l[i] === 'q' ? '<span class="nho">chưa có căn cứ</span>' : '<span class="nho">chưa có hạn</span>')}</span></div>`).join('')}</div>`;
-  }).join('') + them + `<p class="nho" style="margin:8px 0 0">${x.sua_moc ? 'Bấm vào một mốc để ghi ngày xong' + (adm ? ', đặt hạn.' : '.') : ''}${bos[0].du_bao && bos[0].du_bao.cach ? ' Dự báo: ' + esc(bos[0].du_bao.cach) : ''}</p></div>`;
+      ${mocThanh(b.moc)}<div class="nho mg-tom">${tom}</div>
+      ${nhom.map((g, gi) => {
+        const lg = g.ds.map(i => l[i]), het = lg.every(c => c === 'x'), id = 'mg' + bi + '_' + gi, mo = !het || MG_MO_HET || MG_MO[x.ma + id];
+        const nx = lg.filter(c => c === 'x').length, tre = lg.filter(c => c === 't').length, nq = lg.filter(c => c === 'q').length, cuoi = g.ds.map(i => b.moc[i].xong).filter(Boolean).sort().pop();
+        const phai = het ? 'xong ' + ngayNgan(cuoi) : [tre ? `<span class="m-tre">${tre} trễ</span>` : '', nq ? nq + ' chưa căn cứ' : '', nx + '/' + g.ds.length].filter(Boolean).join(' · ');
+        return `${nhom.length > 1 ? `<div class="mg-nhom${het ? ' het' : ''}" onclick="mgMo('${x.ma}','${id}')"><span>${het ? '✓ ' : ''}${esc(g.ten)}</span><span>${phai}${het ? ` <span class="mg-mui">${mo ? '▴' : '▾'}</span>` : ''}</span></div>` : ''}<div id="${id}"${mo ? '' : ' class="an"'}>` + g.ds.map(i => mgDong(x, b, bi, i, l[i], qtBat)).join('') + '</div>';
+      }).join('')}</div>`;
+  }).join('') + them + `<p class="nho" style="margin:10px 0 0">${x.sua_moc ? 'Bấm vào một mốc để ghi ngày xong' + (adm ? ', đặt hạn.' : '.') : ''}${bos[0].du_bao && bos[0].du_bao.cach ? ' Dự báo: ' + esc(bos[0].du_bao.cach) : ''}</p></div>`;
 }
+/* 0.7.44: trình bày bộ mốc kiểu bảng điều hành (anh Khuê 09/12/2026 "trình bày thế khó xem"): nhóm theo giai đoạn, nhóm đã xong thu gọn 1 dòng,
+   mỗi mốc 1 hàng chấm trạng thái | tên + văn bản | ngày; giải thích quy trình ẩn sau nút "Quy trình" */
+let MG_MO_HET = false; const MG_MO = {};
+const MG_GD = [   // [tên giai đoạn, mẫu tên mốc]; giai đoạn không lùi theo thứ tự mốc
+  ['Chuẩn bị', /^$/],
+  ['Chọn nhà thầu tư vấn', /kế hoạch lựa chọn|chỉ định thầu|^hợp đồng|lựa chọn tư vấn/i],
+  ['Khảo sát, lập hồ sơ', /khảo sát|nhiệm vụ|^lập|hồ sơ|phương án|thiết kế|dự toán|kiểm tra|nghiệm thu/i],
+  ['Thẩm tra, phê duyệt', /thẩm tra|thẩm định|^phê duyệt|ý kiến|chấp thuận|giấy phép|nghiệm thu, phê duyệt/i],
+  ['Hoàn thành, thanh toán', /chốt|h[oó][aá] đơn|thanh toán|quyết toán|^bàn giao|hoàn công|nghiệm thu hoàn thành|nghiệm thu .*sử dụng/i],
+  ['Thi công', /thi công|khởi công/i]
+];
+function mgGD(ten) {
+  const t = String(ten || '').replace(/\s*\([^)]*muasamcong\)/i, '');
+  if (/đề xuất nhu cầu|chủ trương|bố trí kinh phí|nhận việc|^báo giá|kiểm tra hiện trạng|^nhận hồ sơ/i.test(t)) return 0;
+  if (/kế hoạch lựa chọn.*thi công|KHLCNT thi công/i.test(t)) return 5;
+  for (const i of [5, 1, 4, 3, 2]) if (MG_GD[i][1].test(t)) return i;
+  return 0;
+}
+function mgNhom(moc) {
+  const r = []; let gd = 0;
+  moc.forEach((m, i) => { gd = Math.max(gd, mgGD(m.moc)); const c = r[r.length - 1]; if (c && c.gd === gd) c.ds.push(i); else r.push({ gd, ten: MG_GD[gd][0], ds: [i] }); });
+  return r;
+}
+function mgDong(x, b, bi, i, lop, qtBat) {
+  const m = b.moc[i], d = dsVB(m), id = 'vb' + bi + '_' + i, suy = m.xong && /^Suy ra/.test(m.ghi_chu || '');
+  const ngayP = m.xong ? (suy ? '<span class="nho">đã qua</span>' : `<span class="mg-xong">${ngayNgan(m.xong)}</span>`)
+    : lop === 't' ? `<span class="m-tre">trễ · hạn ${ngayNgan(m.han)}</span>` : m.han ? `<span class="nho">hạn ${ngayNgan(m.han)}</span>` : lop === 'q' ? '<span class="nho">chưa căn cứ</span>' : '';
+  const q = qtBat ? qtMoc(b.loai, m.moc) : '';
+  return `<div class="mg-dong ${lop}${lop === 'd' ? ' hien' : ''}"${x.sua_moc ? ` onclick="moMoc('${x.ma}',${bi},${m.thu_tu})"` : ' style="cursor:default"'}><i class="mg-cham ${lop}"></i><div style="min-width:0"><div class="mg-ten">${mocHien(m.moc)}${d.con ? ` <span class="chip" style="cursor:pointer" title="Ghi chú" onclick="moVB(event,'${id}')">…</span>` : ''}</div>${d.vb.map(v => `<div class="mg-vb">${esc(v.gon)}</div>`).join('')}${d.can.length ? `<div class="mg-vb" style="color:#C15F3C">${esc(d.can.map(v => v.ten).join(', '))} (đề xuất)</div>` : ''}${d.con ? `<div id="${id}" class="nho an" style="overflow-wrap:anywhere">${esc(d.con)}</div>` : ''}${q ? `<div class="nho" style="margin-top:2px">${q}</div>` : ''}</div><div class="mg-ngay">${ngayP}</div></div>`;
+}
+function mgMo(ma, id) { MG_MO[ma + id] = !MG_MO[ma + id]; veMocMay(); }
+function mgMoHet() { MG_MO_HET = !MG_MO_HET; veMocMay(); }
+function mgQT() { localStorage.setItem('ktc_moc_qt', localStorage.getItem('ktc_moc_qt') === '1' ? '0' : '1'); veMocMay(); }
 function ganMoc(ma) {
   const loai = $('#mocLoai').value; if (!loai) return;
   const dau = ($('#mocDau').value || '').trim();
@@ -2193,7 +2238,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.43 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.44 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
