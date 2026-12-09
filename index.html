@@ -57,7 +57,7 @@ main{margin-left:240px;padding:26px 32px 48px;max-width:1320px}
 .bang tr:hover td{background:#fcfcfd}.bang td.r,.bang th.r{text-align:right;white-space:nowrap}
 /* 0.7.37: bảng Công trình trên máy tính chia cột cố định (Chủ trì, Mối đủ rộng, không bị tên công trình ép hẹp), tên công trình tối đa 2 dòng */
 @media (min-width:901px){.bang.ds-ct{table-layout:fixed}.bang.ds-ct th{white-space:nowrap}.bang.ds-ct td{vertical-align:middle;line-height:1.4;overflow-wrap:anywhere}.bang.ds-ct th,.bang.ds-ct td{padding-left:8px;padding-right:8px}
-.bang.ds-ct .c-ng{width:92px}.bang.ds-ct .c-ct{width:11%}.bang.ds-ct .c-moi{width:13%}.bang.ds-ct .c-gt{width:116px}.bang.ds-ct .c-zl{width:92px}.bang.ds-ct .c-tt{width:98px}
+.bang.ds-ct .c-ng{width:92px}.bang.ds-ct .c-ct{width:11%}.bang.ds-ct .c-moi{width:13%}.bang.ds-ct .c-gt{width:116px}.bang.ds-ct .c-th{width:112px}.bang.ds-ct .c-zl{width:92px}.bang.ds-ct .c-tt{width:98px}
 .bang.ds-ct .ten1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 .cuon{overflow:auto;max-height:70vh;border:1px solid var(--vien);border-radius:10px}
 .tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
@@ -100,7 +100,7 @@ label{display:block;font-size:12.5px;color:var(--phu);font-weight:500;margin:10p
   .bang.ds-ct,.bang.ds-ct tbody{display:block}.bang.ds-ct thead{display:none}
   .bang.ds-ct tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 2px;border-bottom:1px solid var(--vien)}.bang.ds-ct tr:last-child{border-bottom:0}
   .bang.ds-ct td{display:block;border:0;padding:0;font-size:12.5px;color:var(--phu);min-width:0;overflow-wrap:anywhere}
-  .bang.ds-ct td[data-k]:before{content:attr(data-k);margin-right:4px}.bang.ds-ct td.gt{color:var(--chu);font-weight:600}
+  .bang.ds-ct td[data-k]:before{content:attr(data-k);margin-right:4px}.bang.ds-ct td.gt{color:var(--chu);font-weight:600}.bang.ds-ct td.th{color:var(--chu)}
   .bang.ds-ct td.ten{order:-3;flex:1 1 0;font-size:15px;line-height:1.45;color:var(--chu)}.bang.ds-ct .ten1{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.bang.ds-ct td.ten .tag{margin:2px 0}
   .bang.ds-ct td.tt{order:-2;align-self:flex-start;margin-top:1px}.bang.ds-ct tr:after{content:'';order:-1;flex:1 1 100%;height:0;margin-top:-4px}.bang.ds-ct td:empty{display:none}.bang.ds-ct td.rong{flex:1 1 100%;text-align:center}
   #timCT{flex:1 1 100%!important}
@@ -587,7 +587,7 @@ TRANG['#/cong-trinh'] = async nd => {
     `<div class="the">${theNam.length > 2 ? `<div class="tab" id="namCT" style="margin-bottom:10px">${theNam.map(t => `<button data-n="${t[0]}">${t[1]} <span style="font-weight:400">${ds.filter(x => hopNam(x, t[0])).length}</span></button>`).join('')}</div>` : ''}<div class="tab" id="quyCT" style="margin:0 0 10px"></div><div class="hang" style="margin-bottom:10px"><input id="timCT" placeholder="Tìm tên công trình, mối, chủ trì… (tìm trong mọi năm)" style="flex:3">
     <select id="locCT"><option value="">Tất cả trạng thái</option><option>Đang làm</option><option>Đã xong</option><option>Hủy</option><option value="toi">Của tôi</option><option value="app">Chỉ có trên app</option></select>
     <select id="locPL"><option value="">Tất cả phân loại</option><option value="td">Tạm dừng (${ds.filter(x => x.tam_dung).length})</option>${ME.quyen.hopdong ? `<option value="ktc">KTC làm, dấu KTC (${ds.filter(x => !x.dau).length})</option><option value="nhan">Người khác gửi dấu KTC (${ds.filter(x => x.dau && x.dau.kieu === 'nhan').length})</option><option value="gui">KTC gửi dấu công ty khác (${ds.filter(x => x.dau && x.dau.kieu === 'gui').length})</option>` : ''}</select></div>
-    <div class="cuon"><table class="bang ds-ct"><thead><tr><th class="c-ng">Ngày nhận</th><th>Công trình</th><th class="c-ct">Chủ trì</th>${ME.quyen.hopdong ? '<th class="c-moi">Mối</th>' : ''}${ME.quyen.hopdong ? '<th class="r c-gt">Giá trị nhận</th>' : ''}<th class="c-zl">Nhóm Zalo</th><th class="c-tt">Trạng thái</th></tr></thead><tbody id="dsCT"></tbody></table></div></div>` + (ME.vai === 'admin' ? `<details class="the" ontoggle="napCTXoa(this)"><summary style="cursor:pointer"><b>Công trình đã xóa khỏi app</b> <span class="nho">bấm để xem và khôi phục</span></summary><div id="ctXoaND" style="margin-top:8px"></div></details>` : '');
+    <div class="cuon"><table class="bang ds-ct"><thead><tr><th class="c-ng">Ngày nhận</th><th>Công trình</th><th class="c-ct">Chủ trì</th>${ME.quyen.hopdong ? '<th class="c-moi">Mối</th>' : ''}${ME.quyen.hopdong ? '<th class="r c-gt">Giá trị nhận</th><th class="r c-th" title="VAT + TNDN; in nghiêng là dự kiến app tính">Thuế dự kiến</th>' : ''}<th class="c-zl">Nhóm Zalo</th><th class="c-tt">Trạng thái</th></tr></thead><tbody id="dsCT"></tbody></table></div></div>` + (ME.vai === 'admin' ? `<details class="the" ontoggle="napCTXoa(this)"><summary style="cursor:pointer"><b>Công trình đã xóa khỏi app</b> <span class="nho">bấm để xem và khôi phục</span></summary><div id="ctXoaND" style="margin-top:8px"></div></details>` : '');
   if ($('#ctNgay')) $('#ctNgay').valueAsDate = new Date();
   const ve = () => {
     const q = P_khong($('#timCT').value), l = $('#locCT').value, pl = $('#locPL').value;
@@ -599,12 +599,31 @@ TRANG['#/cong-trinh'] = async nd => {
     const trong = q ? ds : theoNam.filter(x => !q0 || quyCT(x) === q0), demT = s => trong.filter(x => x.trang_thai === s).length;
     $('#ctTom').textContent = `${trong.length}${trong.length < ds.length ? ' / ' + ds.length : ''} công trình · ${demT('Đang làm')} đang làm · ${demT('Đã xong')} đã xong · ${demT('Hủy')} hủy`;
     document.querySelectorAll('#namCT button').forEach(b => b.classList.toggle('on', !q && b.dataset.n === nam));
-    $('#dsCT').innerHTML = trong.filter(x => hopPL(x) && (!q || P_khong([x.ten, x.moi, x.chu_tri, ngay(x.ngay_nhan), x.dau ? x.dau.ben : ''].join(' ')).includes(q)) && (!l || (l === 'toi' ? x.cua_toi : l === 'app' ? x.nguon === 'App' : x.trang_thai === l)))
-      .map(x => `<tr style="cursor:pointer" onclick="location.hash='#/ct?ma=${x.ma}'"><td data-n="Ngày nhận" data-k="Nhận" style="white-space:nowrap">${ngay(x.ngay_nhan) || '—'}</td><td class="ten" data-n="Công trình"><b class="ten1" title="${esc(x.ten)}">${esc(x.ten)}</b>${x.thu_muc_id ? '' : ' <span class="tag t-xam">chưa có thư mục</span>'}${x.nguon === 'App' ? ' <span class="tag t-dang">chỉ có trên app</span>' : ''}${nhanPL(x)}</td><td data-n="Chủ trì" data-k="Chủ trì">${esc(x.chu_tri || '')}</td>${ME.quyen.hopdong ? `<td data-n="Mối" data-k="Mối">${esc(x.moi || '')}</td>` : ''}${ME.quyen.hopdong ? `<td class="r gt" data-n="Giá trị nhận">${x.tien && x.tien.gt_nhan ? vnd(x.tien.gt_nhan) : ''}</td>` : ''}<td data-n="Nhóm Zalo">${x.zalo ? `<a class="tag t-xong" href="${esc(x.zalo)}" target="_blank" rel="noopener" onclick="moZalo(event,this.href)">Mở nhóm</a>` : ''}</td><td class="tt" data-n="Trạng thái">${tag(x.trang_thai)}</td></tr>`).join('') || '<tr><td colspan="7" class="rong">Không có công trình phù hợp</td></tr>';
+    const hien = trong.filter(x => hopPL(x) && (!q || P_khong([x.ten, x.moi, x.chu_tri, ngay(x.ngay_nhan), x.dau ? x.dau.ben : ''].join(' ')).includes(q)) && (!l || (l === 'toi' ? x.cua_toi : l === 'app' ? x.nguon === 'App' : x.trang_thai === l)));
+    if (ME.quyen.hopdong) { const tT = hien.reduce((a, x) => a + ((thueCT(x) || {}).tong || 0), 0); if (tT) $('#ctTom').textContent += ` · Thuế dự kiến ${vnd(tT)} đ`; }
+    $('#dsCT').innerHTML = hien.map(x => `<tr style="cursor:pointer" onclick="location.hash='#/ct?ma=${x.ma}'"><td data-n="Ngày nhận" data-k="Nhận" style="white-space:nowrap">${ngay(x.ngay_nhan) || '—'}</td><td class="ten" data-n="Công trình"><b class="ten1" title="${esc(x.ten)}">${esc(x.ten)}</b>${x.thu_muc_id ? '' : ' <span class="tag t-xam">chưa có thư mục</span>'}${x.nguon === 'App' ? ' <span class="tag t-dang">chỉ có trên app</span>' : ''}${nhanPL(x)}</td><td data-n="Chủ trì" data-k="Chủ trì">${esc(x.chu_tri || '')}</td>${ME.quyen.hopdong ? `<td data-n="Mối" data-k="Mối">${esc(x.moi || '')}</td>` : ''}${ME.quyen.hopdong ? `<td class="r gt" data-n="Giá trị nhận">${x.tien && x.tien.gt_nhan ? vnd(x.tien.gt_nhan) : ''}</td>${(th => `<td class="r th" data-n="Thuế dự kiến" data-k="Thuế"${th && th.du_kien ? ' style="font-style:italic" title="Dự kiến app tính (Excel chưa ghi thuế)"' : ''}>${th && th.tong ? vnd(th.tong) : ''}</td>`)(thueCT(x))}` : ''}<td data-n="Nhóm Zalo">${x.zalo ? `<a class="tag t-xong" href="${esc(x.zalo)}" target="_blank" rel="noopener" onclick="moZalo(event,this.href)">Mở nhóm</a>` : ''}</td><td class="tt" data-n="Trạng thái">${tag(x.trang_thai)}</td></tr>`).join('') || '<tr><td colspan="8" class="rong">Không có công trình phù hợp</td></tr>';
   };
   document.querySelectorAll('#namCT button').forEach(b => b.onclick = () => { nam = b.dataset.n; quy = ''; try { localStorage.setItem('ktc_ct_nam', nam); localStorage.removeItem('ktc_ct_quy'); } catch (e) {} $('#timCT').value = ''; ve(); });
   $('#timCT').oninput = ve; $('#locCT').onchange = ve; $('#locPL').onchange = ve; ve();
 };
+/* 0.7.43 (anh Khuê 09/12/2026: "xem dự kiến nộp thuế của từng công trình"): thuế = VAT + TNDN của công trình.
+   Excel Danh sách công trình cột T (VAT), S (TNDN) có số thì lấy số đó (thực tế); trống thì app tính dự kiến:
+   VAT = giá trị nhận (đã gồm VAT) × r/(1+r), r = 8% đến hết 2026 (NQ 204/2025/QH15), 10% từ 2027; chưa trừ VAT đầu vào.
+   TNDN = 15% (Luật 67/2025/QH15, doanh nghiệp doanh thu năm không quá 3 tỷ) × (giá trị nhận − VAT − thuê người); chi A, chi phí khác không được trừ. */
+const THUE_TNDN = 0.15;
+function nhanCT(t) {                 // giá trị nhận: thực tế, hoặc dự kiến như máy xử lý (tổng phí trừ xây lắp, hoặc suy từ TMĐT)
+  if (!t) return 0; if (+t.gt_nhan) return +t.gt_nhan;
+  let p = 0; Object.keys(t.phi || {}).forEach(k => { if (k !== 'Xây lắp') p += +t.phi[k] || 0; }); if (p) return Math.round(p);
+  const m = +t.tmdt; return m > 0 ? Math.round(m * 0.063 * Math.pow(m / 1e9, -0.364)) : 0;
+}
+function thueDK(nhan, thueNguoi, tndnEx, vatEx) {
+  nhan = +nhan || 0; if (!nhan && !+tndnEx && !+vatEx) return null;
+  const r = new Date().getFullYear() <= 2026 ? 0.08 : 0.10;
+  const vat = +vatEx ? { so: +vatEx, tt: 1 } : { so: Math.round(nhan * r / (1 + r)), r };
+  const tndn = +tndnEx ? { so: +tndnEx, tt: 1 } : { so: Math.round(Math.max(0, nhan - vat.so - (+thueNguoi || 0)) * THUE_TNDN), r: THUE_TNDN };
+  return { vat, tndn, tong: vat.so + tndn.so, nhan, thue_nguoi: +thueNguoi || 0, du_kien: !vat.tt || !tndn.tt };
+}
+const thueCT = x => x.trang_thai === 'Hủy' || !x.tien ? null : thueDK(nhanCT(x.tien), x.tien.thue_nguoi, x.tien.tndn, x.tien.vat);
 const P_khong = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase();
 TRANG['#/ct'] = async (nd, q) => {
   const ma = q.get('ma'), x = await goi('ctChiTiet', { ma }), adm = ME.vai === 'admin', sua = ME.quyen.congtrinh > 1;
@@ -619,11 +638,22 @@ TRANG['#/ct'] = async (nd, q) => {
     const th = x.thue && x.thue.nguoi && x.thue.nguoi.length ? x.thue : null, ex = +t.thue_nguoi || 0, dk = x.du_kien || {};      // 0.7.15: thực tế (Excel) hoặc dự kiến
     const ghiThue = th ? (th.du_kien ? `thực tế ${vnd(th.tong)} · dự kiến ${vnd(th.du_kien)}` : 'theo bảng KPI') + (ex && Math.abs(ex - th.tong) >= 1 ? ' · Excel ghi ' + vnd(ex) : '') : '';
     const nhan = +t.gt_nhan ? [+t.gt_nhan, 'thực tế'] : dk.gt_nhan ? [dk.gt_nhan.so, 'dự kiến · ' + (dk.gt_nhan.so_thu ? 'theo sổ thu' : /TMĐT/.test(dk.gt_nhan.cach) ? 'suy từ TMĐT' : 'tổng phí Excel')] : [0, 'chưa có số'];
+    const thD = x.trang_thai === 'Hủy' ? null : thueDK(nhan[0], th ? th.tong + (th.du_kien || 0) : t.thue_nguoi, t.tndn, t.vat);      // 0.7.43
+    if (dk.con_lai && dk.con_lai.chua_thue && thD) { dk.con_lai.so -= thD.tong; dk.con_lai.cac_khoan.tndn = thD.tndn.so; dk.con_lai.cac_khoan.vat = thD.vat.so; dk.con_lai.chua_thue = false; dk.con_lai.thue_dk = true; }
     const con = +t.con_lai ? [+t.con_lai, 'thực tế'] : dk.con_lai ? [dk.con_lai.so, 'dự kiến' + (dk.con_lai.chua_thue ? ' · chưa trừ thuế' : '')] : [0, 'chưa có số'];
     h += '<div class="luoi">' + [['Giá trị nhận', nhan[0], dk.gt_nhan && !+t.gt_nhan ? 'du-kien' : '', nhan[1]], ['Chi A', t.chi_a, 'toi'], ['Thuê người', th ? th.tong + (th.du_kien || 0) : t.thue_nguoi, 'toi', ghiThue], ['Còn lại về công ty', con[0], 'xanh' + (dk.con_lai && !+t.con_lai ? ' du-kien' : ''), con[1]]]
       .filter(k => k[1] != null && k[1] !== '').map(k => `<div class="kpi ${k[2]}"><div class="nhan">${k[0]}</div><div class="so">${vnd(k[1])}</div>${k[3] ? `<div class="them">${esc(k[3])}</div>` : ''}</div>`).join('') + '</div>';
     if (dk.gt_nhan && !+t.gt_nhan) h += `<p class="nho" style="margin:-4px 0 6px">Giá trị nhận dự kiến: ${dk.gt_nhan.so_thu ? `theo sổ thu, đã thu ${vnd(dk.gt_nhan.da_thu)} + còn phải thu ${vnd(dk.gt_nhan.con_thu)} (Excel Danh sách công trình chưa ghi phí, chưa ghi TMĐT)` : esc(dk.gt_nhan.cach)}.</p>`;
-    if (dk.con_lai && !+t.con_lai) { const c = dk.con_lai.cac_khoan; h += `<p class="nho" style="margin:-2px 0 12px">Còn lại dự kiến = giá trị nhận ${vnd(c.gt_nhan)} − chi A ${vnd(c.chi_a)} − thuê người ${vnd(c.thue_nguoi)} − thuế ${vnd(c.tndn + c.vat)} − chi phí khác ${vnd(c.chi_khac)} (phong bì, ký hợp đồng… trong sổ chi)${dk.con_lai.chua_thue ? '. Excel chưa có số thuế nên chưa trừ thuế' : ''}. Có số ở Excel thì app bỏ số dự kiến.</p>`; }
+    if (dk.con_lai && !+t.con_lai) { const c = dk.con_lai.cac_khoan; h += `<p class="nho" style="margin:-2px 0 12px">Còn lại dự kiến = giá trị nhận ${vnd(c.gt_nhan)} − chi A ${vnd(c.chi_a)} − thuê người ${vnd(c.thue_nguoi)} − thuế ${vnd(c.tndn + c.vat)} − chi phí khác ${vnd(c.chi_khac)} (phong bì, ký hợp đồng… trong sổ chi)${dk.con_lai.chua_thue ? '. Excel chưa có số thuế nên chưa trừ thuế' : dk.con_lai.thue_dk ? ' (thuế dự kiến app tính, xem khối Thuế dự kiến)' : ''}. Có số ở Excel thì app bỏ số dự kiến.</p>`; }
+    if (thD) {
+      const dongT = (ten, o, cach) => `<div class="dong"><div class="chinh">${ten}<div class="nho">${o.tt ? 'theo Excel Danh sách công trình' : cach}</div></div><b${o.tt ? '' : ' style="font-style:italic"'}>${vnd(o.so)}</b></div>`;
+      h += `<div class="the"><h3>Thuế dự kiến<span class="nho">${thD.du_kien ? 'dự kiến' : 'thực tế'} · ${vnd(thD.tong)}</span></h3>`
+        + dongT('VAT (thuế GTGT)', thD.vat, `${Math.round((thD.vat.r || 0) * 100)}% · giá trị nhận ${vnd(thD.nhan)} × ${Math.round((thD.vat.r || 0) * 100)}/${100 + Math.round((thD.vat.r || 0) * 100)}, chưa trừ VAT đầu vào`)
+        + dongT('TNDN', thD.tndn, `15% × (giá trị nhận ${vnd(thD.nhan)} − VAT ${vnd(thD.vat.so)} − thuê người ${vnd(thD.thue_nguoi)})`)
+        + `<div class="dong"><div class="chinh"><b>Tổng thuế</b></div><b>${vnd(thD.tong)}</b></div>`
+        + (thD.du_kien ? `<p class="nho" style="margin:8px 0 0">Số nghiêng: app tự tính vì Excel chưa ghi cột S, T. VAT 8% đến hết 2026, 10% từ 2027 (NQ 204/2025/QH15); TNDN 15% (Luật 67/2025/QH15, doanh thu năm ≤ 3 tỷ).</p>` : '')
+        + '</div>';
+    }
   }
   if (x.thue) h += theThue(x.thue);
   if (x.chi_khac && x.chi_khac.dong.length) h += `<div class="the"><h3>Chi phí khác của công trình<span class="nho">sổ chi · ${vnd(x.chi_khac.tong)}</span></h3>${x.chi_khac.dong.map(c => `<div class="dong"><div class="chinh">${esc(c.noi_dung)}<div class="nho">${esc(ngay(c.ngay))}${c.nguoi_chi ? ' · ' + esc(c.nguoi_chi) : ''}</div></div><b>${vnd(c.tien)}</b></div>`).join('')}<p class="nho" style="margin:8px 0 0">Dòng sổ chi có tên công trình (phong bì, ký hợp đồng, tiếp khách…), không gồm chi A và KPI. Trừ vào Còn lại dự kiến khi Excel chưa có số thực tế.</p></div>`;
@@ -2163,7 +2193,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.42 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.43 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
