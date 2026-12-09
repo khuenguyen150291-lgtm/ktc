@@ -196,6 +196,17 @@ a.canh{text-decoration:none}
   .tq-k.o1{order:1}.tq-k.o2{order:2}.tq-k.o3{order:3}.tq-k.o4{order:4}.tq-k.o5{order:5}.tq-k.o6{order:6}.tq-k.o7{order:7}
   .tq-d{padding:9px 14px}.tq-k h3{padding:10px 14px}.tq-bang td{padding:8px 14px}.tq-bang td.ng{padding-right:2px}
 }
+.tai-tt{padding:10px 16px 0;font-size:13.5px;line-height:1.45}.tai-svg{display:block;width:100%;height:auto}
+.tai-chu{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 16px 10px;font-size:12px;color:var(--phu)}.tai-chu i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.tai-chu i.ng{height:0;border-top:2px dashed #1f2329;border-radius:0;vertical-align:3px;width:14px}
+.tq>.tq-k.tai{margin-bottom:12px}
+.gantt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}.gantt tr{cursor:pointer}.gantt tbody tr:hover td{background:#f9fafb}
+.gantt th{font-size:10.5px;font-weight:600;color:var(--phu);text-align:left;padding:7px 2px;white-space:nowrap;overflow:visible;border-bottom:1px solid var(--vien)}
+.gantt td{padding:7px 2px;border-top:1px solid #eef0f3;vertical-align:middle;line-height:1.35}.gantt .r{text-align:right}
+.gantt .ten{width:28%;padding-left:16px}.gantt .ten .t{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gantt .ten .s{font-size:12px;color:var(--phu);display:none}
+.gantt .dang{width:17%;font-size:12px;color:#475467;padding-left:8px}.gantt .cg{width:42px;font-variant-numeric:tabular-nums;padding-right:8px}.gantt .xg{width:66px;padding-right:16px;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.gantt th.xg{white-space:normal;line-height:1.2}
+.gantt td.w{padding:7px 1px}.gantt .w.nay{background:#fffbea}.gantt td.w i{display:block;height:14px;background:#f6c700;border-radius:2px}.gantt td.w i.c{height:4px;background:#d0d5dd;opacity:1}
+details.tq-k{margin-top:12px}details.tq-k>summary{list-style:none;cursor:pointer;padding:10px 16px;font-size:12px;font-weight:600;color:#344054;text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between;gap:10px;background:#fafbfc}details.tq-k>summary::-webkit-details-marker{display:none}details.tq-k[open]>summary{border-bottom:1px solid var(--vien)}details.tq-k>summary>span:first-child{border-left:3px solid var(--vang);padding-left:8px}
+@media (max-width:900px){.tq-k.tai{order:1}.gantt .dang,.gantt .cg{display:none}.gantt .ten{width:38%;padding-left:12px}.gantt .ten .s{display:block}.gantt .xg{width:60px;padding-right:10px;font-size:11px}.gantt th.w{font-size:9px}.gantt th .l2{display:none}.tai-tt{padding:10px 14px 0}.tai-chu{padding:0 14px 10px}}
 </style>
 </head>
 <body>
@@ -375,6 +386,7 @@ const MUC = [
   ['#/cong-trinh', 'Công trình', 'ct', q => q.congtrinh, 1, ''],
   ['#/viec', 'Công việc', 'viec', q => q.viec, 1, ''],
   ['#/tien-do', 'Tiến độ', 'tiendo', q => q.viec && q.congtrinh, 0, ''],
+  ['#/lich-du-kien', 'Lịch dự kiến', 'tiendo', q => q.congtrinh > 1, 0, ''],
   ['#/cho-duyet', 'Chờ duyệt', 'duyet', q => q.choduyet, 0, ''],
   ['#/thu-chi', 'Thu chi', 'tc', q => q.thuchi, 1, 'Tài chính'],
   ['#/cong-no', 'Công nợ', 'no', q => q.congno, 0, 'Tài chính'],
@@ -500,6 +512,235 @@ TRANG['#/'] = async nd => {
   const hd = (d.hoat_dong || []).length ? tqK('Hoạt động gần đây', '', d.hoat_dong.map(x => `<div class="tq-d${x.ma_viec || x.ma_ct ? '' : ' tinh'}"${x.ma_viec ? ` onclick="moViec('${x.ma_viec}')"` : x.ma_ct ? ` onclick="location.hash='#/ct?ma=${x.ma_ct}'"` : ''}><div class="c"><div class="t">${esc(tenNgan(x.nguoi))} ${esc(x.viec)}</div><div class="s">${esc(x.chi_tiet)}${x.ten_ct ? ' · ' + esc(x.ten_ct) : ''}</div></div><span class="r s">${esc(lucNgan(x.luc))}</span></div>`).join(''), 'o7') : '';
   h += `<div class="tq-luoi"><div class="tq-cot">${bd}${gd}${hd}</div><div class="tq-cot">${nhac}${viec}${han}${ct}</div></div></div>`;
   nd.innerHTML = h;
+  if (ME.quyen.congtrinh > 1) napTaiTQ();
+};
+
+/* ---------- Tải công việc, lịch dự kiến (0.7.47) ---------- */
+/* anh Khuê 09/12/2026: "thấy nhận nhiều công trình quá mày cảnh báo tao", "Dự kiến thời điểm làm từng dự án và báo tao".
+   Ước công còn lại theo mốc của công trình đang làm (bảng TAI_MOC), xếp theo năng lực công/tuần (TAI_NGUOI), giảm năng lực tuần Tết.
+   Số công, số ngày mỗi loại mốc và năng lực là ĐỀ XUẤT của Claude (chữ cam). Hàm viết ES5 để máy xử lý dùng chung (bảng TaiViec_Claude). */
+var TAI_MOC = [   // [mẫu tên mốc, công, ngày lịch, 'lam' = KTC làm | 'cho' = chờ bên ngoài]
+  [/quyết toán dự án hoàn thành/, 5, 30, 'lam'],
+  [/thanh toán/, 0.2, 30, 'cho'],
+  [/chốt hồ sơ/, 2, 7, 'lam'],
+  [/xuất h(óa|oá) đơn/, 0.2, 7, 'cho'],
+  [/nghiệm thu hoàn thành|nghiệm thu nút giao/, 1, 21, 'cho'],
+  [/bàn giao mb/, 0.5, 14, 'cho'],
+  [/bàn giao/, 0.5, 7, 'lam'],
+  [/giám sát thi công, nhật ký/, 25, 90, 'lam'],
+  [/khởi công, quản lý thi công/, 20, 90, 'lam'],
+  [/nghiệm thu giai đoạn/, 3, 30, 'lam'],
+  [/hồ sơ hoàn công/, 4, 14, 'lam'],
+  [/kiểm tra điều kiện khởi công/, 1, 21, 'cho'],
+  [/giám sát khảo sát hiện trường/, 3, 10, 'lam'],
+  [/kiểm tra (nhiệm vụ|năng lực|báo cáo kết quả)|báo cáo giám sát/, 1, 5, 'lam'],
+  [/tư vấn thiết kế chỉnh sửa/, 0, 14, 'cho'],
+  [/kiểm tra hồ sơ thiết kế/, 4, 10, 'lam'],
+  [/kiểm tra hồ sơ chỉnh sửa/, 2, 7, 'lam'],
+  [/văn bản ý kiến thẩm tra/, 1, 3, 'lam'],
+  [/báo cáo kết quả thẩm tra/, 1.5, 5, 'lam'],
+  [/nhận hồ sơ/, 0.3, 3, 'lam'],
+  [/nhiệm vụ quy hoạch/, 3, 14, 'lam'],
+  [/lập quy hoạch/, 25, 45, 'lam'],
+  [/tham vấn/, 1, 21, 'cho'],
+  [/nhiệm vụ khảo sát/, 1.5, 10, 'lam'],
+  [/lập dự án|bcnckt/, 25, 42, 'lam'],
+  [/lập tk bvtc/, 15, 28, 'lam'],
+  [/lập hồ sơ|lập dự toán/, 15, 28, 'lam'],
+  [/hồ sơ chấp thuận thiết kế/, 6, 14, 'lam'],
+  [/hồ sơ cấp phép/, 3, 10, 'lam'],
+  [/hồ sơ thiết kế/, 4, 10, 'lam'],
+  [/phương án kỹ thuật khảo sát/, 1, 7, 'lam'],
+  [/khảo sát hiện trường/, 5, 10, 'lam'],
+  [/báo cáo kết quả khảo sát/, 2, 7, 'lam'],
+  [/^khảo sát|kiểm tra hiện trạng/, 5, 14, 'lam'],
+  [/^thẩm tra$/, 2, 21, 'lam'],
+  [/(phê duyệt|quyết định|chấp thuận) chủ trương/, 0.3, 21, 'cho'],
+  [/tờ trình đề xuất|báo cáo đề xuất|chủ trương đầu tư/, 4, 30, 'lam'],
+  [/nhận dự án|chuẩn bị đầu tư|nhận tuyến|nhận việc/, 1, 7, 'lam'],
+  [/báo giá/, 0.5, 7, 'lam'],
+  [/kế hoạch lựa chọn|chỉ định thầu|hợp đồng|khlcnt/, 0.3, 10, 'cho']
+];
+var TAI_MAC = [0.3, 21, 'cho'];   // mốc khác: thẩm định, phê duyệt, văn bản chấp thuận, giấy phép, bố trí kinh phí…
+var TAI_NGUOI = { 'Giám đốc': 3, 'Phó giám đốc': 3.5, 'Nhân viên': 4.5, ctv: 2 };   // công/tuần dành cho hồ sơ; CTV chỉ tính người đang chủ trì công trình đang làm
+var TAI_NHAN = 'Nhận việc 1 · Chủ trương, tờ trình đề xuất 4 · Nhiệm vụ khảo sát 1,5 · Khảo sát 5 · Lập hồ sơ BCKTKT, dự toán 15 · Lập dự án (BCNCKT) 25 · Lập TK BVTC 15 · Giải trình thẩm tra 2 · Chốt hồ sơ 2 · Hồ sơ chấp thuận nút giao 6, cấp phép 3 · Lập quy hoạch 25 · Gói thẩm tra 9 · Gói giám sát thi công 33 · QLDA thi công 20, quyết toán 5';   // công, bộ BCKTKT
+var TAI_TREO = 90;   // mốc hiện tại đứng yên quá 90 ngày, chưa đặt hạn: coi là đang treo, chưa xếp lịch
+var TAI_TET = ['2027-02-06', '2028-01-26', '2029-02-13', '2030-02-03'];   // mùng 1 Tết: tuần Tết năng lực 20%, tuần trước và sau 60%
+
+function taiMoc(ten, loai) {
+  var t = String(ten || '').normalize('NFC').toLowerCase().trim(), l = String(loai || '').normalize('NFC').toLowerCase(), r = TAI_MAC, i;
+  for (i = 0; i < TAI_MOC.length; i++) if (TAI_MOC[i][0].test(t)) { r = TAI_MOC[i].slice(1); break; }
+  var he = /dưới 500/.test(l) ? 0.5 : /khu dân cư|tái định cư|từ 15 tỷ/.test(l) ? 1.8 : /đấu nối|nút giao/.test(l) ? 0.6 : 1;
+  return { cong: r[0] * (r[2] === 'lam' ? he : 1), ngay: r[1], kieu: r[2] };
+}
+function taiNgayCong(d, n) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function taiCach(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5); }
+/* Năng lực công/tuần: nhân viên đang làm theo vai trò + cộng tác viên đang chủ trì công trình đang làm */
+function taiNangLuc(nguoi, ds) {
+  var o = { tong: 0, ds: [] }, ten = {}, ctv = {}, i;
+  (nguoi || []).forEach(function (n) {
+    if (/nghỉ/i.test(n.trang_thai || '')) return;
+    var c = TAI_NGUOI[n.vai_tro], g = String(n.ten || '').trim().split(' ').pop(); if (!c) return;
+    o.tong += c; o.ds.push([g, c]); ten[g.toLowerCase()] = 1;
+  });
+  (ds || []).forEach(function (c) {
+    if ((c.trang_thai && c.trang_thai !== 'Đang làm') || c.tam_dung) return;
+    String(c.chu_tri || '').split(/[,;+&]| và /).forEach(function (x) {
+      x = x.replace(/^\s*(anh|a|chị|c|em|e)\s+/i, '').trim(); if (!x) return;
+      var k = x.split(' ').pop().toLowerCase(); if (!ten[k] && x.length <= 25 && !/ktc|công ty|cty/i.test(x)) ctv[k] = x;
+    });
+  });
+  for (i in ctv) { o.tong += TAI_NGUOI.ctv; o.ds.push([ctv[i] + ' (CTV)', TAI_NGUOI.ctv]); }
+  if (!o.tong) o.tong = 15;
+  return o;
+}
+/* ds: [{ma, ten, trang_thai, tam_dung, ngay_nhan, bo:[{loai, moc:[{thu_tu, moc, han, xong}]}]}]; hn 'yyyy-mm-dd'.
+   tuan[{tu, can, xep, cap}]: can = tải nếu mọi công trình chạy đúng nhịp chuẩn, xep = sau khi xếp theo năng lực.
+   ct[{ma, ten, moc[], cong, bd, xong, xong_chuan, lui, tuan[]}], treo[{ma, ten, loai, moc, ngay}] */
+function uocTai(ds, nangLuc, hn, soTuan) {
+  var H = 30, d0 = new Date(hn + 'T00:00:00Z'), thu = (d0.getUTCDay() + 6) % 7, tuan0 = taiNgayCong(hn, -thu), capW = [], w;
+  var wk = function (d) { return Math.max(0, Math.floor(taiCach(tuan0, d) / 7)); };
+  for (w = 0; w < H; w++) capW.push(nangLuc.tong);
+  TAI_TET.forEach(function (t) { var k = Math.floor(taiCach(tuan0, t) / 7); [[k - 1, 0.6], [k, 0.2], [k + 1, 0.6]].forEach(function (x) { if (x[0] >= 0 && x[0] < H) capW[x[0]] = Math.round(nangLuc.tong * x[1] * 10) / 10; }); });
+  var bos = [], treo = [], chua = [], daTreo = {};
+  (ds || []).forEach(function (c) {
+    if ((c.trang_thai && c.trang_thai !== 'Đang làm') || c.tam_dung) return;
+    if (!(c.bo || []).length) chua.push({ ma: c.ma, ten: c.ten });
+    (c.bo || []).forEach(function (b) {
+      var moc = (b.moc || []).slice().sort(function (x, y) { return (x.thu_tu || 0) - (y.thu_tu || 0); }), cuoi = -1, gan = c.ngay_nhan || '';
+      moc.forEach(function (m, i) { if (m.xong) { cuoi = i; if (m.xong > gan) gan = m.xong; } });
+      var con = moc.slice(cuoi + 1); if (!con.length) return;
+      if (gan > hn) gan = hn;
+      var tre = gan ? taiCach(gan, hn) : 0, coHan = con.filter(function (m) { return m.han; }).length;
+      if (!coHan && tre > TAI_TREO) { if (!daTreo[c.ma + '|' + con[0].moc]) { daTreo[c.ma + '|' + con[0].moc] = 1; treo.push({ ma: c.ma, ten: c.ten, loai: b.loai, moc: con[0].moc, ngay: gan }); } return; }
+      var buoc = con.map(function (m, i) {
+        var t = taiMoc(m.moc, b.loai), n = t.ngay;
+        if (i === 0 && t.kieu === 'cho') n = Math.max(7, n - tre);                       // đang chờ: đã chờ bao lâu thì trừ đi
+        if (i === 0 && t.kieu === 'lam') n = Math.max(7, n - Math.min(tre, n / 2));      // đang làm dở
+        return { moc: m.moc, han: m.han, cong: t.cong, tuan: Math.max(1, Math.round(n / 7)), kieu: t.kieu };
+      });
+      var hanSom = con.map(function (m) { return m.han; }).filter(Boolean).sort()[0] || '9999';
+      bos.push({ ma: c.ma, ten: c.ten, loai: b.loai, moc: con[0].moc, buoc: buoc, uu: [hanSom, buoc[0].kieu === 'lam' ? 0 : 1, c.ngay_nhan || '9999'] });
+    });
+  });
+  bos.sort(function (a, b) { for (var i = 0; i < 3; i++) if (a.uu[i] !== b.uu[i]) return a.uu[i] < b.uu[i] ? -1 : 1; return 0; });
+  var chay = function (gioiHan) {
+    var tai = [], w1; for (w1 = 0; w1 < H; w1++) tai.push(0);
+    var kq = bos.map(function (b) {
+      var c = 0, dau = -1, het = 0, rieng = [], cho = [], w2;
+      for (w2 = 0; w2 < H; w2++) { rieng.push(0); cho.push(0); }
+      b.buoc.forEach(function (s) {
+        if (s.han && s.kieu === 'lam') { var hw = wk(s.han) - s.tuan + 1; if (hw > c) c = hw; }   // có hạn thì không cần làm quá sớm
+        if (s.kieu === 'cho' || s.cong <= 0) { for (w2 = c; w2 < c + s.tuan && w2 < H; w2++) cho[w2] = 1; c += s.tuan; return; }
+        var nhip = s.cong / s.tuan, con = s.cong, w3 = c;
+        while (con > 1e-6 && w3 < H) {
+          var lay = Math.min(nhip, con); if (gioiHan) lay = Math.min(lay, Math.max(0, capW[w3] - tai[w3]));
+          if (lay > 1e-6) { tai[w3] += lay; rieng[w3] += lay; con -= lay; if (dau < 0) dau = w3; }
+          w3++;
+        }
+        c = w3; het = w3;
+      });
+      return { dau: dau, het: het, cuoi: c, rieng: rieng, cho: cho, ngoai: het >= H };
+    });
+    return { tai: tai, kq: kq };
+  };
+  var chuan = chay(false), xep = chay(true), N = soTuan || 12, tuan = [], gop = {};
+  for (w = 0; w < N; w++) tuan.push({ tu: taiNgayCong(tuan0, w * 7), can: Math.round(chuan.tai[w] * 10) / 10, xep: Math.round(xep.tai[w] * 10) / 10, cap: capW[w] });
+  bos.forEach(function (b, i) {
+    var x = xep.kq[i], y = chuan.kq[i], tong = 0, w4; b.buoc.forEach(function (s) { if (s.kieu === 'lam') tong += s.cong; });
+    var g = gop[b.ma] || (gop[b.ma] = { ma: b.ma, ten: b.ten, moc: [], cong: 0, bd: null, xong: null, xong_chuan: null, ngoai: false, tuan: [], cho: [], het_cho: '' });
+    g.moc.push(b.moc); g.cong += tong; if (x.ngoai) g.ngoai = true;
+    for (w4 = 0; w4 < H; w4++) { g.tuan[w4] = (g.tuan[w4] || 0) + x.rieng[w4]; g.cho[w4] = (g.cho[w4] || 0) || x.cho[w4]; }
+    var hc = taiNgayCong(tuan0, Math.min(x.cuoi, H) * 7 - 3); if (hc > g.het_cho) g.het_cho = hc;
+    if (x.dau >= 0) {
+      var bd = taiNgayCong(tuan0, x.dau * 7), xg = taiNgayCong(tuan0, x.het * 7 - 3), xc = taiNgayCong(tuan0, y.het * 7 - 3);
+      if (!g.bd || bd < g.bd) g.bd = bd; if (!g.xong || xg > g.xong) g.xong = xg; if (!g.xong_chuan || xc > g.xong_chuan) g.xong_chuan = xc;
+    }
+  });
+  var tatCa = Object.keys(gop).map(function (k) { var g = gop[k]; g.cong = Math.round(g.cong * 10) / 10; g.lui = g.xong && g.xong_chuan ? Math.max(0, Math.round(taiCach(g.xong_chuan, g.xong) / 7)) : 0; g.tuan = g.tuan.map(function (v) { return Math.round(v * 10) / 10; }); return g; })
+  ;
+  var ct = tatCa.filter(function (g) { return g.cong >= 1 && g.bd; }).sort(function (a, b) { return a.bd < b.bd ? -1 : a.bd > b.bd ? 1 : a.xong < b.xong ? -1 : a.xong > b.xong ? 1 : 0; });
+  var luiDS = ct.filter(function (g) { return g.lui > 0; });
+  var chiCho = tatCa.filter(function (g) { return !(g.cong >= 1 && g.bd); }).map(function (g) { return { ma: g.ma, ten: g.ten, moc: g.moc, xong: g.het_cho }; });
+  var o = { tuan0: tuan0, cap: nangLuc.tong, nang_luc: nangLuc, tuan: tuan, ct: ct, treo: treo, chua_moc: chua, chi_cho: chiCho, so_lui: luiDS.length, lui_max: luiDS.reduce(function (m, g) { return Math.max(m, g.lui); }, 0) };
+  var dg = taiDanhGia(tuan); o.vuot = dg.vuot; o.dinh = dg.dinh; o.muc = dg.muc;
+  return o;
+}
+/* Đánh giá một dải tuần: số tuần vượt (quá 0,5 công), tuần vượt nhiều nhất, mức: qua_tai | cang | day | on */
+function taiDanhGia(tuan) {
+  var vuot = tuan.filter(function (t) { return t.can > t.cap + 0.5; }).length, dinh = tuan.reduce(function (m, t) { return t.can - t.cap > m.can - m.cap ? t : m; }, tuan[0]), tong4 = 0, cap4 = 0, j;
+  for (j = 0; j < 4 && j < tuan.length; j++) { tong4 += tuan[j].can; cap4 += tuan[j].cap; }
+  var muc = vuot >= 3 || (dinh && dinh.can > dinh.cap * 1.3) ? 'qua_tai' : vuot ? 'cang' : tong4 > cap4 * 0.85 ? 'day' : 'on';
+  if (muc === 'on' || muc === 'day') dinh = tuan.reduce(function (m, t) { return t.can > m.can ? t : m; }, tuan[0]);
+  return { vuot: vuot, dinh: dinh, muc: muc };
+}
+/* Câu trạng thái dùng chung (Tổng quan, trang Lịch dự kiến, bảng TaiViec_Claude) */
+function taiCau(r, n) {
+  var t = r.tuan.slice(0, n || r.tuan.length), e = taiDanhGia(t), d = e.dinh; n = t.length; r = { muc: e.muc, vuot: e.vuot, so_lui: r.so_lui, lui_max: r.lui_max };
+  var dm = function (s) { return s.slice(8, 10) + '/' + s.slice(5, 7); };
+  if (!t.some(function (x) { return x.can > 0; })) return ['Trong năng lực', 'Chưa có việc xếp lịch trong ' + n + ' tuần tới.'];
+  var dinh = d ? 'đỉnh tuần ' + dm(d.tu) + ': ' + Math.round(d.can) + '/' + Math.round(d.cap) + ' công' : '';
+  if (r.muc === 'qua_tai') return ['Quá tải', 'Vượt năng lực ' + r.vuot + '/' + n + ' tuần, ' + dinh + (r.so_lui ? '. Không thêm người thì ' + r.so_lui + ' công trình lùi, chậm nhất ' + r.lui_max + ' tuần' : '') + '. Nên giãn hạn, thuê thêm hoặc chưa nhận thêm việc.'];
+  if (r.muc === 'cang') return ['Căng', 'Vượt năng lực ' + r.vuot + '/' + n + ' tuần, ' + dinh + (r.so_lui ? '; ' + r.so_lui + ' công trình phải lùi' : '') + '.'];
+  if (r.muc === 'day') return ['Kín việc', '4 tuần tới dùng trên 85% năng lực; nhận thêm việc thì cần thêm người.'];
+  return ['Trong năng lực', 'Còn nhận thêm được việc; ' + dinh + '.'];
+}
+
+async function taiDuLieu(moi) {
+  if (!moi && CACHE.tai && Date.now() - CACHE.tai.luc < 300000) return CACHE.tai.r;
+  const [td, cts, db] = await Promise.all([goi('tienDo'), goi('congTrinh'), goi('danhBa')]), m = {};
+  cts.forEach(c => { m[c.ma] = c; });
+  const ds = td.ct.map(c => Object.assign({}, c, { trang_thai: (m[c.ma] || {}).trang_thai || 'Đang làm', tam_dung: !!(m[c.ma] || {}).tam_dung, chu_tri: c.chu_tri || (m[c.ma] || {}).chu_tri }));
+  const r = uocTai(ds, taiNangLuc(db, ds), homNay(), 16);
+  CACHE.tai = { luc: Date.now(), r };
+  return r;
+}
+const TAI_MAU = { qua_tai: 'm-tre', cang: 'm-sap', day: 'c-lam', on: 'm-chot' };
+function taiSVG(r, n) {
+  const t = r.tuan.slice(0, n), hep = window.innerWidth < 600, W = hep ? 360 : 640, H = hep ? 140 : 150, tr = 22, du = 20, pa = 4, bw = (W - tr - pa) / n, buoc = hep ? (n > 8 ? (n > 12 ? 4 : 2) : 1) : (n > 12 ? 2 : 1);
+  const max = Math.max(...t.map(x => Math.max(x.can, x.cap))) * 1.12 || 1, y = v => H - du - (H - du - 8) * v / max;
+  let s = `<svg class="tai-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tải công việc theo tuần">`;
+  [0, Math.round(max / 2), Math.round(max * 0.9)].forEach(v => { s += `<line x1="${tr}" x2="${W - pa}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${tr - 4}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="#98a2b3">${v}</text>`; });
+  t.forEach((x, i) => {
+    const cx = tr + i * bw, w = bw * 0.62, x0 = cx + (bw - w) / 2, duoi = Math.min(x.can, x.cap), tren = Math.max(0, x.can - x.cap);
+    s += `<g><title>Tuần ${ngayNgan(x.tu)}: cần ${Math.round(x.can * 10) / 10} công, năng lực ${x.cap}${tren ? ', vượt ' + Math.round(tren * 10) / 10 : ''}</title>`;
+    if (duoi > 0) s += `<rect x="${x0}" y="${y(duoi)}" width="${w}" height="${y(0) - y(duoi)}" fill="#f6c700" rx="1"/>`;
+    if (tren > 0) s += `<rect x="${x0}" y="${y(x.can)}" width="${w}" height="${y(duoi) - y(x.can)}" fill="#d92d20" rx="1"/>`;
+    s += `<line x1="${cx + 1}" x2="${cx + bw - 1}" y1="${y(x.cap)}" y2="${y(x.cap)}" stroke="#1f2329" stroke-width="1.5" stroke-dasharray="4 3"/></g>`;
+    if (i % buoc === 0) s += `<text x="${cx + bw / 2}" y="${H - 7}" text-anchor="middle" font-size="9.5" fill="#667085">${ngayNgan(x.tu)}</text>`;
+  });
+  return s + '</svg>';
+}
+function taiKhoi(r, n, phai, cls) {
+  const [nhan, cau] = taiCau(r, n), muc = taiDanhGia(r.tuan.slice(0, n)).muc;
+  return tqK(`Tải công việc ${n} tuần tới`, phai || '', `<div class="tai-tt"><b class="${TAI_MAU[muc]}">${nhan}</b> · ${esc(cau)}</div><div class="bd" style="padding-top:6px">${taiSVG(r, n)}</div>` +
+    `<div class="tai-chu"><span><i style="background:#f6c700"></i>Cần làm</span><span><i style="background:#d92d20"></i>Vượt</span><span><i class="ng"></i>Năng lực <b class="cl">${r.cap} công/tuần (đề xuất)</b></span><span>${r.ct.length} công trình đã xếp${r.treo.length ? ` · ${r.treo.length} mốc treo quá ${TAI_TREO} ngày` : ''}${r.chua_moc.length ? ` · ${r.chua_moc.length} công trình chưa gắn bộ mốc` : ''} (chưa tính)</span></div>`, cls || 'o1 tai');
+}
+async function napTaiTQ() {
+  const luot = LUOT;
+  try {
+    const r = await taiDuLieu(), cot = document.querySelector('.tq-luoi .tq-cot');
+    if (luot !== LUOT || !cot || $('#tqTai')) return;
+    cot.insertAdjacentHTML('afterbegin', `<div id="tqTai" style="display:contents">${taiKhoi(r, 12, '<a href="#/lich-du-kien">Lịch dự kiến</a>', 'tai')}</div>`);
+  } catch (e) { console.warn('tai', e); }
+}
+TRANG['#/lich-du-kien'] = async (nd, q) => {
+  const r = await taiDuLieu(q.get('moi') === '1'), n = 16, t = r.tuan.slice(0, n), hn = homNay();
+  const hang = r.ct.map(g => {
+    const o2 = t.map((x, i) => { const v = g.tuan[i] || 0, trong = g.cho[i]; return `<td class="w${i === 0 ? ' nay' : ''}">${v > 0 ? `<i style="opacity:${Math.min(1, 0.35 + v / 4).toFixed(2)}" title="${ngayNgan(x.tu)}: ${Math.round(v * 10) / 10} công"></i>` : trong ? '<i class="c" title="chờ bên ngoài"></i>' : ''}</td>`; }).join('');
+    return `<tr onclick="location.hash='#/ct?ma=${g.ma}'"><td class="ten"><div class="t">${esc(g.ten)}</div><div class="s">${esc(g.moc.join(' · '))}<span class="dt"> · ${Math.round(g.cong)} công</span></div></td><td class="dang">${esc(g.moc.join(' · '))}</td><td class="r cg">${Math.round(g.cong)}</td>${o2}<td class="r xg">${g.ngoai ? 'sau ' : ''}${ngayNgan(g.xong)}${g.xong.slice(2, 4) !== hn.slice(2, 4) ? '/' + g.xong.slice(2, 4) : ''}${g.lui ? `<div class="m-tre" style="font-size:11px">lùi ${g.ngoai ? '≥' : ''}${g.lui} tuần</div>` : ''}</td></tr>`;
+  }).join('');
+  const dau = t.map((x, i) => `<th class="w${i === 0 ? ' nay' : ''}">${i % 2 ? '' : `<span${i % 4 ? ' class="l2"' : ''}>${ngayNgan(x.tu)}</span>`}</th>`).join('');
+  const treo = r.treo.filter((x, i, a) => a.findIndex(y => y.ma === x.ma && y.moc === x.moc) === i).sort((a, b) => a.ngay < b.ngay ? -1 : 1);
+  const nl = r.nang_luc.ds.map(x => `${esc(x[0])} ${x[1]}`).join(' · ');
+  nd.innerHTML = tieuDe('Lịch dự kiến công trình', `Ước từ các mốc còn lại của công trình đang làm, xếp theo năng lực · tính lúc ${new Date(CACHE.tai.luc).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`, `<button class="nut phu" onclick="location.hash='#/lich-du-kien?moi=1'">Tính lại</button>`) +
+    `<div class="tq">${taiKhoi(r, n, '', 'tai')}` +
+    tqK('Lịch làm từng công trình', '',
+      r.ct.length ? `<table class="gantt"><thead><tr><th class="ten">Công trình</th><th class="dang">Đang ở mốc</th><th class="r cg">Công còn</th>${dau}<th class="r xg">Dự kiến xong</th></tr></thead><tbody>${hang}</tbody></table><div class="tai-chu" style="padding-top:8px"><span><i style="background:#f6c700"></i>KTC làm (đậm = nhiều công)</span><span><i style="background:#d0d5dd;height:4px;vertical-align:2px"></i>Chờ bên ngoài</span><span>"lùi" = chậm so với nhịp chuẩn vì hết người làm</span><span>Trống giữa thanh = chờ người rảnh</span></div>` : tqRong('Không có công trình nào còn việc'), 'tai') +
+    `<details class="tq-k tai-ct"><summary><span>Mốc treo quá ${TAI_TREO} ngày, chưa xếp lịch</span><span class="dem">${treo.length}</span></summary>${treo.map(x => `<div class="tq-d" onclick="location.hash='#/ct?ma=${x.ma}'"><div class="c"><div class="t">${esc(x.ten)}</div><div class="s">${esc(x.moc)}${x.loai ? ' · ' + esc(x.loai) : ''}</div></div><span class="r s">từ ${ngay(x.ngay)}</span></div>`).join('') || tqRong('Không có')}<div class="tai-chu" style="padding-top:8px">Cập nhật mốc (đánh dấu xong hoặc đặt hạn) thì công trình được xếp lại vào lịch.</div></details>` +
+    (r.chi_cho.length ? `<details class="tq-k tai-ct"><summary><span>Chỉ còn chờ bên ngoài (thẩm định, phê duyệt, thanh toán…)</span><span class="dem">${r.chi_cho.length}</span></summary>${r.chi_cho.map(x => `<div class="tq-d" onclick="location.hash='#/ct?ma=${x.ma}'"><div class="c"><div class="t">${esc(x.ten)}</div><div class="s">${esc(x.moc.join(' · '))}</div></div><span class="r s">xong ~${ngayNgan(x.xong)}</span></div>`).join('')}</details>` : '') +
+    (r.chua_moc.length ? `<details class="tq-k tai-ct"><summary><span>Chưa gắn bộ mốc, chưa tính</span><span class="dem">${r.chua_moc.length}</span></summary>${r.chua_moc.map(x => `<div class="tq-d" onclick="location.hash='#/ct?ma=${x.ma}'"><div class="c"><div class="t">${esc(x.ten)}</div></div></div>`).join('')}<div class="tai-chu" style="padding-top:8px">Gắn bộ mốc ở trang Tiến độ để app tính vào tải.</div></details>` : '') +
+    `<details class="tq-k tai-ct"><summary><span>Cách ước</span><span class="cl" style="text-transform:none;letter-spacing:0">đề xuất</span></summary><div class="tai-chu cl" style="padding:10px 16px;line-height:1.55">Năng lực: ${nl} = ${r.cap} công/tuần; tuần Tết còn 20%, tuần trước, sau Tết 60%.<br>Công mỗi việc KTC làm (bộ BCKTKT; chi thường xuyên dưới 500 triệu ×0,5; khu dân cư, tái định cư, từ 15 tỷ ×1,8; đấu nối ×0,6): ${TAI_NHAN}.<br>Mốc chờ bên ngoài (phê duyệt chủ trương, thẩm định, phê duyệt, chọn thầu, hợp đồng, thanh toán…) không tính công, chỉ tính thời gian chờ. Mốc có hạn được ưu tiên và làm sát trước hạn; hết người làm thì công trình nhận sau lùi lại.</div></details></div>`;
 };
 
 /* ---------- Công trình ---------- */
@@ -2246,7 +2487,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.45 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.47 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
