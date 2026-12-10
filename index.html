@@ -1620,7 +1620,8 @@ const fmtPt = v => String(v).trim().replace(/\./g, ',') + (/%/.test(String(v)) ?
 /* ---------- 0.7.50: Thỏa thuận với người làm (anh Khuê 10/12/2026) ----------
    Danh bạ (trang người) = mức chung (bảng HeSo). Trang công trình = mức riêng: app thêm 1 dòng vào bảng "Công việc, tiến độ" của người đó
    (đúng vị trí theo ngày, chữ cam) và ghi ngược 1 dòng vào cột Ghi chú. Công trình không ghi riêng thì không ghi gì, tự hiểu theo Danh bạ.
-   0.7.51: thỏa thuận chung tự hiểu, không ghi ra ở trang công trình (anh Khuê 10/12: "cái phần thống nhất chung là tự hiểu, không lên ghi ra"). */
+   0.7.51: thỏa thuận chung tự hiểu, không ghi ra ở trang công trình (anh Khuê 10/12: "cái phần thống nhất chung là tự hiểu, không lên ghi ra").
+   0.7.52: mục Thuê người bỏ cả % nhận, số tiền dự kiến lấy từ mức chung; chỉ hiện số thực tế trong bảng. */
 const soNhap = v => +String(v || '').replace(/[^\d]/g, '') || 0;
 async function moTTCT(maCT) {
   const x = CACHE.ctDang && CACHE.ctDang.ma === maCT ? CACHE.ctDang : {}, ds = CACHE.bangKPI = await goi('dsBangKPI');
@@ -1669,12 +1670,12 @@ function moTTChung(ten) {
 function theThue(th) {        // 0.7.14: trang công trình, mục Thuê người: tổng + từng người (vai phân công, % nhận, số tiền)
   if (th.chua_doc) return `<div class="the"><h3>Thuê người</h3><p class="nho" style="margin:0">Chưa đọc các bảng "Công việc, tiến độ". Mở trang <a href="#/chi-tra-kpi">Chi trả KPI</a> để đọc.</p></div>`;
   const adm = th.xem_het, ds = th.nguoi || [], luc = String(th.luc || '');
-  const dong = ds.map(g => `<tr><td data-n="Người" style="min-width:150px"><div>${g.ma_nguoi && adm ? `<a href="#/nguoi?ma=${encodeURIComponent(g.ma_nguoi)}">${esc(g.ten)}</a>` : esc(g.ten)}${g.vai && g.vai.length ? `<div class="nho">${esc(g.vai.join(', '))}</div>` : (adm && !g.ma_nguoi ? `<div class="nho">bảng "${esc(g.bang)}" chưa khớp Danh bạ</div>` : '')}</div></td><td data-n="Việc"><div>${esc(g.viec || '')}${(g.gc || []).map(c => `<div class="nho">${esc(c)}</div>`).join('')}</div></td>${adm ? `<td class="r" data-n="% nhận">${g.pt != null ? fmtPt(g.pt) + '' : g.tt && g.tt.pt ? esc(fmtPt(g.tt.pt)) : '<span class="nho">chưa có giá trị HĐ</span>'}</td>` : ''}<td class="r" data-n="Số tiền">${g.kpi ? `<b style="font-weight:500">${vnd(g.kpi)}</b>${adm ? '<div class="nho">thực tế</div>' : ''}` : g.du_kien ? `<b style="font-weight:500;font-style:italic">${vnd(g.du_kien.so)}</b><div class="nho">dự kiến: ${esc(fmtPt(g.du_kien.pt))} × ${vnd(g.du_kien.co_so)}</div>` : (g.chu && g.chu.length ? esc(g.chu.join(', ')) : '<span class="nho">chưa có số</span>')}</td></tr>`).join('');
+  const dong = ds.map(g => `<tr><td data-n="Người" style="min-width:150px"><div>${g.ma_nguoi && adm ? `<a href="#/nguoi?ma=${encodeURIComponent(g.ma_nguoi)}">${esc(g.ten)}</a>` : esc(g.ten)}${g.vai && g.vai.length ? `<div class="nho">${esc(g.vai.join(', '))}</div>` : (adm && !g.ma_nguoi ? `<div class="nho">bảng "${esc(g.bang)}" chưa khớp Danh bạ</div>` : '')}</div></td><td data-n="Việc"><div>${esc(g.viec || '')}${(g.gc || []).map(c => `<div class="nho">${esc(c)}</div>`).join('')}</div></td>${adm ? `<td class="r" data-n="% nhận">${g.pt != null ? fmtPt(g.pt) : ''}</td>` : ''}<td class="r" data-n="Số tiền">${g.kpi ? `<b style="font-weight:500">${vnd(g.kpi)}</b>${adm ? '<div class="nho">thực tế</div>' : ''}` : (g.chu && g.chu.length ? esc(g.chu.join(', ')) : '')}</td></tr>`).join('');
   return `<div class="the"><h3>${adm ? 'Thuê người' : 'KPI của anh/chị ở công trình này'}<span style="display:flex;gap:10px;align-items:center">${ME.vai === 'admin' ? `<button class="nut phu" style="flex:none;padding:4px 10px" onclick="moTTCT(CACHE.ctDang.ma)">+ Thỏa thuận riêng</button>` : ''}<a class="nho" href="#/chi-tra-kpi">Chi trả KPI →</a></span></h3>
-    ${adm ? `<div class="kp-so" style="margin:0 0 8px"><span>Tổng <b>${vnd(th.tong + (th.du_kien || 0))}</b></span>${th.du_kien ? `<span>thực tế ${vnd(th.tong)} · dự kiến ${vnd(th.du_kien)}</span>` : ''}<span>${ds.length} người tham gia</span></div>` : ''}
+    ${adm ? `<div class="kp-so" style="margin:0 0 8px"><span>Tổng <b>${vnd(th.tong)}</b></span><span>${ds.length} người tham gia</span></div>` : ''}
     ${ds.length ? `<div class="cuon"><table class="bang co-the"><thead><tr><th>Người</th><th>Việc</th>${adm ? '<th class="r">% nhận</th>' : ''}<th class="r">Số tiền</th></tr></thead><tbody>${dong}</tbody></table></div>` : ''}
-    ${adm && th.chua_kpi && th.chua_kpi.length ? `<p class="nho" style="margin:8px 0 0">Đã phân công, chưa có số KPI và chưa có % thống nhất: ${th.chua_kpi.map(p => esc(p.ten) + (p.vai && p.vai.length ? ' (' + esc(p.vai.join(', ')) + ')' : '')).join('; ')}</p>` : ''}
-    ${adm ? `<p class="nho" style="margin:6px 0 0">Đọc từ bảng "Công việc, tiến độ" của từng người lúc ${esc(ngay(luc.slice(0, 10)) + ' ' + luc.slice(11))}. % nhận = số tiền ÷ giá trị công việc theo hợp đồng ghi trong bảng; bảng chưa ghi giá trị thì lấy % thỏa thuận ở trang Đối tác. Chưa có số tiền thì dự kiến = % thống nhất × giá trị HĐ (bảng KPI, không có thì phí Excel đúng loại việc).</p>` : ''}</div>`;
+    ${adm && th.chua_kpi && th.chua_kpi.length ? `<p class="nho" style="margin:8px 0 0">Đã phân công, chưa có số KPI: ${th.chua_kpi.map(p => esc(p.ten) + (p.vai && p.vai.length ? ' (' + esc(p.vai.join(', ')) + ')' : '')).join('; ')}</p>` : ''}
+    ${adm ? `<p class="nho" style="margin:6px 0 0">Đọc từ bảng "Công việc, tiến độ" của từng người lúc ${esc(ngay(luc.slice(0, 10)) + ' ' + luc.slice(11))}.</p>` : ''}</div>`;
 }
 function kpiKhoi(b, adm, mo, tieu) {
   const ten = esc(b.ten_db || b.ten), tenA = adm && b.ma_nguoi ? `<a href="#/nguoi?ma=${encodeURIComponent(b.ma_nguoi)}">${ten}</a>` : ten;
@@ -2563,7 +2564,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.51 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.52 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
