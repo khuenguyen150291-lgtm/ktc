@@ -191,6 +191,17 @@ a.canh{text-decoration:none}
 .c-xanh{color:var(--xanh)}.c-cam{color:#b54708}.c-lam{color:#175cd3}
 .tq-k h3>span:first-child{border-left:3px solid var(--vang);padding-left:8px;line-height:1.2}
 .tq-k.o1 h3>span:first-child{border-left-color:var(--do)}
+/* 0.7.49: khối Văn phòng ảo trên Tổng quan, chỉ admin (anh Khuê 09/12/2026: "cái này mà để hiện thị luôn trang chủ thì hay đấy nhỉ") */
+.vp-lich{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid #eef0f3}
+.vp-c{display:inline-flex;gap:6px;align-items:baseline;border:1px solid var(--vien);border-radius:999px;padding:3px 10px;font-size:12.5px;color:#475467;background:#fff;max-width:100%;min-width:0}
+.vp-c b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--chu)}.vp-c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vp-c.da{color:var(--phu);background:#f9fafb}.vp-c.da b{color:var(--phu)}.vp-c.ke{border-color:var(--vang);background:var(--vangnhat);color:var(--chu)}.vp-c.tom{display:none}
+.vp-p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#eef0f3;border-bottom:1px solid #eef0f3}
+.vp-o{display:flex;flex-direction:column;gap:2px;background:#fff;padding:10px 16px;text-decoration:none;color:var(--chu);min-width:0}.vp-o:hover{background:#f9fafb}
+.vp-o .so{font-size:11px;font-weight:600;color:var(--phu);letter-spacing:.4px}.vp-o b{font-size:13.5px;font-weight:600;line-height:1.3}.vp-o .s{font-size:12px;color:var(--phu)}
+.vp-cuoi{padding:8px 16px;font-size:12px;color:var(--phu)}
+@media (max-width:1280px){.vp-p{display:none}.vp-c.da:not(.tom),.vp-c.sau{display:none}.vp-c.tom{display:inline-flex}}
+@media (max-width:900px){.vp-lich,.vp-cuoi{padding-left:14px;padding-right:14px}.vp-c{border-radius:12px}.vp-c span{white-space:normal}}
 @media (max-width:900px){
   .tq-dau{margin-bottom:12px}.tq-dau h1{font-size:18px}
   .tq-so{flex-wrap:wrap;margin-bottom:10px}.tq-so>*{flex:1 1 34%;padding:11px 14px}.tq-so .v{font-size:19px}
@@ -478,6 +489,39 @@ function bieuDoThang(thu, chi, mau) {
 const tqO = (n, v, p, link, cls) => `<${link ? `a href="${link}"` : 'div'}${cls ? ` class="${cls}"` : ''}><div class="n">${n}</div><div class="v">${v}</div>${p ? `<div class="p">${p}</div>` : ''}</${link ? 'a' : 'div'}>`;
 const tqK = (tieu, phai, than, cls) => `<section class="tq-k ${cls || ''}"><h3><span>${tieu}</span>${phai || ''}</h3>${than}</section>`;
 const tqRong = t => `<div class="tq-rong">${t}</div>`;
+/* 0.7.49: Văn phòng ảo (chỉ admin). Dữ liệu chụp 09/12/2026 từ kho ktc-bo-nho; trang đầy đủ (việc đang làm, skill, câu giao việc) là VP_URL, tự làm mới 7h13 Chủ nhật.
+   Đổi lịch tự chạy hoặc số skill thì sửa VP_PHONG, VP_LICH ở lần đưa giao diện sau (kho ktc-bo-nho: chung/lich-tu-dong.md, hop-thu/web-app-ktc.md).
+   Tính theo giờ Việt Nam và theo giờ đặt lịch, không đọc kết quả chạy. Không đưa tên công trình, khách hàng vào đây (kho ktc công khai). */
+const VP_URL = 'https://claude.ai/artifact/4ojpY9fM3nRR7Za2yBUW27';
+const VP_PHONG = [['GĐ', 'Phòng Giám đốc', 1, 'gd'], ['P.01', 'Thiết kế & bản vẽ', 12, 'thiet-ke'], ['P.02', 'Hồ sơ & dự toán', 8, 'ho-so'], ['P.03', 'Thẩm tra & kiểm tra', 8, 'tham-tra'],
+  ['P.04', 'Kế toán', 1, 'ke-toan'], ['P.05', 'Kinh doanh & MXH', 2, 'kinh-doanh'], ['P.06', 'Hành chính & điều hành', 6, 'hanh-chinh'], ['P.07', 'Công nghệ', 5, 'cong-nghe']];
+/* [giờ, lịch ('*' hằng ngày; 'w0,2' theo thứ, 0 = Chủ nhật; 'd17' ngày trong tháng), việc, phòng, chạy từ ngày]; lịch đang tạm dừng thì bỏ ra (09/12: video TikTok 19:37) */
+const VP_LICH = [['06:12', '*', 'Đăng bài fanpage KTC', 'kinh-doanh'], ['06:47', 'w0', 'Quét tuần: đề xuất skill, kết nối', 'cong-nghe'], ['06:52', 'w0,2,3,4,5,6', 'Bản tin sáng web app', 'hanh-chinh'],
+  ['07:13', 'w0', 'Làm mới trang Văn phòng ảo', 'cong-nghe'], ['07:17', 'w1', 'Rà soát tuần web app', 'hanh-chinh'], ['07:43', 'd1', 'Rà soát tài chính tháng', 'ke-toan'], ['08:11', 'd17', 'Nhắc hạn thuế', 'ke-toan'],
+  ['09:00', '*', 'Quét văn bản muasamcong', 'hanh-chinh'], ['09:15', '*', 'Đọc Zalo công trình, lượt bù', 'hanh-chinh'], ['09:43', 'w1', 'Lưu hóa đơn đầu vào, đầu ra', 'ke-toan'],
+  ['21:00', '*', 'Đọc Zalo công trình', 'hanh-chinh'], ['21:41', '*', 'Thêm công trình vào Danh sách 2026', 'hanh-chinh']];
+const vpCo = (l, d) => { if (l[4] && isoNgay(d) < l[4]) return false; const r = l[1];
+  return r === '*' || (r[0] === 'w' && r.slice(1).split(',').includes(String(d.getDay()))) || (r[0] === 'd' && d.getDate() === +r.slice(1)); };
+function vpThe() {
+  const v = new Date(Date.now() + 252e5), bay = new Date(v.getUTCFullYear(), v.getUTCMonth(), v.getUTCDate()),   // ngày, giờ Việt Nam dù máy đặt múi giờ khác
+    hm = String(v.getUTCHours()).padStart(2, '0') + ':' + String(v.getUTCMinutes()).padStart(2, '0');
+  const hom = VP_LICH.filter(l => vpCo(l, bay)), da = hom.filter(l => l[0] <= hm), con = hom.filter(l => l[0] > hm);
+  /* màn hẹp (điện thoại, máy ≤1280 px): gộp các lượt đã qua giờ thành 1 chip, chỉ hiện 3 lượt sắp tới, ẩn lưới phòng (.tom chỉ hiện ở màn hẹp, .sau ẩn ở màn hẹp) */
+  let lich = (da.length ? `<span class="vp-c da tom"><b>${da.length} lượt</b><span>đã qua giờ hôm nay</span></span>` : '')
+    + da.map(l => `<span class="vp-c da" title="Đã qua giờ đặt lịch"><b>${l[0]}</b><span>${esc(l[2])}</span></span>`).join('')
+    + con.map((l, n) => `<span class="vp-c${n ? '' : ' ke'}${n > 2 ? ' sau' : ''}" title="${n ? 'Chưa tới giờ' : 'Lượt kế tiếp'}"><b>${l[0]}</b><span>${esc(l[2])}</span></span>`).join('')
+    + (con.length > 3 ? `<span class="vp-c tom"><span>+${con.length - 3} lượt nữa hôm nay</span></span>` : '');
+  if (!con.length) {
+    for (let i = 1; i <= 31; i++) { const d = new Date(bay.getFullYear(), bay.getMonth(), bay.getDate() + i), l = VP_LICH.find(x => vpCo(x, d));
+      if (l) { lich += `<span class="vp-c ke" title="Lượt kế tiếp"><b>${i === 1 ? 'Mai' : ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + ngayNgan(isoNgay(d))} ${l[0]}</b><span>${esc(l[2])}</span></span>`; break; } }
+  }
+  const o = VP_PHONG.map(p => { const n = hom.filter(l => l[3] === p[3]).length;
+    return `<a class="vp-o" href="${VP_URL}#${p[3]}" target="_blank" rel="noopener" title="Mở ${esc(p[1])} trong văn phòng ảo"><span class="so">${p[0]}</span><b>${esc(p[1])}</b><span class="s">${p[2]} skill${n ? ` · ${n} lượt hôm nay` : ''}</span></a>`; }).join('');
+  const tong = VP_PHONG.reduce((a, p) => a + p[2], 0), so = VP_PHONG.filter(p => p[3] !== 'gd').length;
+  return tqK('Văn phòng ảo', `<a href="${VP_URL}" target="_blank" rel="noopener">Xem đầy đủ</a>`,
+    `<div class="vp-lich">${lich || '<span class="vp-c"><span>Không có lịch tự chạy trong 31 ngày tới</span></span>'}</div><div class="vp-p">${o}</div><div class="vp-cuoi">Giám đốc + ${so} phòng · ${tong} skill · giờ theo lịch đặt, chưa đọc kết quả chạy</div>`, 'o4 vp');
+}
+setInterval(() => { const k = document.querySelector('.tq-k.vp'); if (k) k.outerHTML = vpThe(); }, 60000);
 function tqHan(v) {
   if (!v.han) return '';
   const hn = homNay();
@@ -513,7 +557,8 @@ TRANG['#/'] = async nd => {
   }
   const ct = tqK('Công trình của tôi', '', d.cua_toi.map(x => `<div class="tq-d" onclick="location.hash='#/ct?ma=${x.ma}'"><div class="c"><div class="t">${esc(x.ten)}</div><div class="s">${x.vai ? esc(x.vai) + ' · ' : ''}nhận ${ngay(x.ngay_nhan) || '—'}</div></div><span class="r ${x.trang_thai === 'Đã xong' ? 'm-chot' : x.trang_thai === 'Hủy' ? 'm-tre' : ''}">${esc(x.trang_thai || '')}</span></div>`).join('') || tqRong('Chưa được phân công công trình nào'), 'o6');
   const hd = (d.hoat_dong || []).length ? tqK('Hoạt động gần đây', '', d.hoat_dong.map(x => `<div class="tq-d${x.ma_viec || x.ma_ct ? '' : ' tinh'}"${x.ma_viec ? ` onclick="moViec('${x.ma_viec}')"` : x.ma_ct ? ` onclick="location.hash='#/ct?ma=${x.ma_ct}'"` : ''}><div class="c"><div class="t">${esc(tenNgan(x.nguoi))} ${esc(x.viec)}</div><div class="s">${esc(x.chi_tiet)}${x.ten_ct ? ' · ' + esc(x.ten_ct) : ''}</div></div><span class="r s">${esc(lucNgan(x.luc))}</span></div>`).join(''), 'o7') : '';
-  h += `<div class="tq-luoi"><div class="tq-cot">${bd}${gd}${hd}</div><div class="tq-cot">${nhac}${viec}${han}${ct}</div></div></div>`;
+  const vp = ME.vai === 'admin' ? vpThe() : '';
+  h += `<div class="tq-luoi"><div class="tq-cot">${bd}${vp}${gd}${hd}</div><div class="tq-cot">${nhac}${viec}${han}${ct}</div></div></div>`;
   nd.innerHTML = h;
   if (ME.quyen.congtrinh > 1) napTaiTQ();
 };
@@ -2466,7 +2511,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.48 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.49 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
