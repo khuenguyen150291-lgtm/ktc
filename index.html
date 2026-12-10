@@ -1638,8 +1638,7 @@ async function moTTCT(maCT) {
   const bang = () => ds.find(b => b.id === $('#tt_bang').value) || {};
   const ve = () => {
     const b = bang(), hs = (b.hs || []).filter(h => h.pt);
-    $('#tt_pt').placeholder = hs[0] ? String(hs[0].pt).replace(/%$/, '') : '';
-    const gt = soNhap($('#tt_gt').value), pt = parseFloat(String($('#tt_pt').value || $('#tt_pt').placeholder).replace(',', '.')), tien = soNhap($('#tt_tien').value);
+    const gt = soNhap($('#tt_gt').value), pt = parseFloat(String($('#tt_pt').value).replace(',', '.')), tien = soNhap($('#tt_tien').value);
     $('#tt_goi').innerHTML = (tien ? `Ghi vào bảng: ${vnd(tien)} đ.` : gt && pt ? `Ghi vào bảng: ${esc(fmtPt(pt))} × ${vnd(gt)} ≈ ${vnd(Math.round(gt * pt / 100 / 1000) * 1000)} đ (công thức).` : 'Chưa có số tiền: ô KPI để trống.')
       + (b.url ? ` <a href="${esc(b.url)}" target="_blank" rel="noopener">Mở bảng ↗</a>` : '');
   };
@@ -1647,12 +1646,38 @@ async function moTTCT(maCT) {
   goiY($('#tt_viec'), [...new Set(ds.flatMap(b => (b.hs || []).map(h => h.viec)).filter(Boolean))]);
   $('#tt_luu').onclick = async () => {
     const p = { bang_id: $('#tt_bang').value, ma_ct: maCT, ten_ct: $('#tt_ten').value.trim(), ngay: $('#tt_ngay').value, chu_tri: $('#tt_chu').value.trim(), viec: $('#tt_viec').value.trim(),
-      gia_tri: soNhap($('#tt_gt').value), pt: ($('#tt_pt').value || $('#tt_pt').placeholder).trim(), kpi: soNhap($('#tt_tien').value), ghi_chu: $('#tt_gc').value.trim() };
+      gia_tri: soNhap($('#tt_gt').value), pt: $('#tt_pt').value.trim(), kpi: soNhap($('#tt_tien').value), ghi_chu: $('#tt_gc').value.trim() };
     if (!p.bang_id) return bao('Chọn người');
     if (!p.ten_ct) return bao('Ghi tên công trình');
     if (!p.viec) { bao('Ghi việc thỏa thuận'); $('#tt_viec').focus(); return; }
     try { const kq = await ghi('ghiThoaThuanCTV', p, null); dongHop(); bao(`Đã ghi vào "${kq.bang}" dòng ${kq.dong}${kq.kpi ? ' · ' + kq.kpi + ' đ' : ''}`, 7000); } catch (e) {}
   };
+}
+/* 0.7.53: sửa thỏa thuận đã ghi (anh Khuê 10/12/2026: "cho tao quyền sửa cái thỏa thuận đấy, tao sửa thì mày tự cập nhật trong bảng và ngược lại").
+   Đọc thẳng dòng trong bảng của người đó, sửa rồi ghi lại đúng ô; ô đổi tô chữ cam. Sửa trên bảng thì app đọc lại sau tối đa 30 phút. */
+async function moSuaTT(i) {
+  const g = (CACHE.thueDs || [])[i]; if (!g || !g.dong || !g.dong.length) return;
+  moHop(`<h3 style="margin:0 0 4px">Sửa thỏa thuận – ${esc(g.ten)}</h3>
+    ${g.dong.length > 1 ? `<div><label>Dòng trong bảng</label><select id="st_dong">${g.dong.map((d, k) => `<option value="${k}">Dòng ${d.dong}${d.viec ? ' · ' + esc(d.viec) : ''}</option>`).join('')}</select></div>` : ''}
+    <div id="st_nd"><p class="nho">Đang đọc bảng…</p></div>`);
+  const nap = async () => {
+    const d = g.dong[g.dong.length > 1 ? +$('#st_dong').value : 0];
+    $('#st_nd').innerHTML = '<p class="nho">Đang đọc bảng…</p>';
+    let x; try { x = await goi('docDongKPI', { bang_id: d.id, dong: d.dong, ten_ct: d.ten }); } catch (e) { $('#st_nd').innerHTML = `<p class="nho">${esc(e.message || 'Không đọc được bảng')}</p>`; return; }
+    const m = /\*\s*([\d.,]+)\s*%/.exec(x.kpi_ct || '');
+    $('#st_nd').innerHTML = `<p class="nho" style="margin:0 0 8px">${esc(x.ten)} · "${esc(x.bang)}" dòng ${x.dong} <a href="${esc(x.url)}" target="_blank" rel="noopener">Mở bảng ↗</a></p>
+      <div><label>Việc</label><input id="st_viec" value="${esc(x.viec || '')}"></div>
+      <div class="hang"><div><label>Giá trị công việc theo HĐ (đ)</label><input id="st_gt" inputmode="numeric" value="${x.gia_tri ? vnd(x.gia_tri) : ''}"></div><div><label>%</label><input id="st_pt" inputmode="decimal" value="${m ? esc(m[1]) : ''}"></div><div><label>Số tiền (đ)</label><input id="st_tien" inputmode="numeric" value="${x.kpi ? vnd(x.kpi) : ''}"></div></div>
+      <div><label>Ghi chú</label><textarea id="st_gc" rows="4">${esc(x.ghi_chu || '')}</textarea></div>
+      <p class="nho" style="margin:6px 0 0">Có % và giá trị HĐ thì số tiền tính bằng công thức trong bảng; muốn ghi số tiền cố định thì xóa ô %.</p>
+      <p style="margin:12px 0 0;display:flex;gap:8px"><button class="nut" id="st_luu">Lưu vào bảng</button><button class="nut phu" onclick="dongHop()">Thôi</button></p>`;
+    $('#st_luu').onclick = async () => {
+      const p = { bang_id: d.id, dong: d.dong, ten_ct: d.ten, viec: $('#st_viec').value.trim(), gia_tri: soNhap($('#st_gt').value), pt: $('#st_pt').value.trim(), kpi: soNhap($('#st_tien').value), ghi_chu: $('#st_gc').value };
+      try { const kq = await ghi('suaDongKPI', p, null); dongHop(); bao(kq.doi && kq.doi.length ? `Đã sửa ${kq.doi.join(', ')} trong "${kq.bang}" dòng ${kq.dong}` : 'Không có gì thay đổi', 7000); } catch (e) {}
+    };
+  };
+  if (g.dong.length > 1) $('#st_dong').onchange = nap;
+  nap();
 }
 function moTTChung(ten) {
   moHop(`<h3 style="margin:0 0 4px">Thỏa thuận chung – ${esc(ten)}</h3>
@@ -1669,8 +1694,8 @@ function moTTChung(ten) {
 }
 function theThue(th) {        // 0.7.14: trang công trình, mục Thuê người: tổng + từng người (vai phân công, % nhận, số tiền)
   if (th.chua_doc) return `<div class="the"><h3>Thuê người</h3><p class="nho" style="margin:0">Chưa đọc các bảng "Công việc, tiến độ". Mở trang <a href="#/chi-tra-kpi">Chi trả KPI</a> để đọc.</p></div>`;
-  const adm = th.xem_het, ds = th.nguoi || [], luc = String(th.luc || '');
-  const dong = ds.map(g => `<tr><td data-n="Người" style="min-width:150px"><div>${g.ma_nguoi && adm ? `<a href="#/nguoi?ma=${encodeURIComponent(g.ma_nguoi)}">${esc(g.ten)}</a>` : esc(g.ten)}${g.vai && g.vai.length ? `<div class="nho">${esc(g.vai.join(', '))}</div>` : (adm && !g.ma_nguoi ? `<div class="nho">bảng "${esc(g.bang)}" chưa khớp Danh bạ</div>` : '')}</div></td><td data-n="Việc"><div>${esc(g.viec || '')}${(g.gc || []).map(c => `<div class="nho">${esc(c)}</div>`).join('')}</div></td>${adm ? `<td class="r" data-n="% nhận">${g.pt != null ? fmtPt(g.pt) : ''}</td>` : ''}<td class="r" data-n="Số tiền">${g.kpi ? `<b style="font-weight:500">${vnd(g.kpi)}</b>${adm ? '<div class="nho">thực tế</div>' : ''}` : (g.chu && g.chu.length ? esc(g.chu.join(', ')) : '')}</td></tr>`).join('');
+  const adm = th.xem_het, ds = CACHE.thueDs = th.nguoi || [], luc = String(th.luc || '');
+  const dong = ds.map((g, i) => `<tr><td data-n="Người" style="min-width:150px"><div>${g.ma_nguoi && adm ? `<a href="#/nguoi?ma=${encodeURIComponent(g.ma_nguoi)}">${esc(g.ten)}</a>` : esc(g.ten)}${ME.vai === 'admin' && g.dong && g.dong.length ? ` <button class="nut phu" style="flex:none;padding:1px 8px;font-size:12px" onclick="moSuaTT(${i})">Sửa</button>` : ''}${g.vai && g.vai.length ? `<div class="nho">${esc(g.vai.join(', '))}</div>` : (adm && !g.ma_nguoi ? `<div class="nho">bảng "${esc(g.bang)}" chưa khớp Danh bạ</div>` : '')}</div></td><td data-n="Việc"><div>${esc(g.viec || '')}${(g.gc || []).map(c => `<div class="nho">${esc(c)}</div>`).join('')}</div></td>${adm ? `<td class="r" data-n="% nhận">${g.pt != null ? fmtPt(g.pt) : ''}</td>` : ''}<td class="r" data-n="Số tiền">${g.kpi ? `<b style="font-weight:500">${vnd(g.kpi)}</b>${adm ? '<div class="nho">thực tế</div>' : ''}` : (g.chu && g.chu.length ? esc(g.chu.join(', ')) : '')}</td></tr>`).join('');
   return `<div class="the"><h3>${adm ? 'Thuê người' : 'KPI của anh/chị ở công trình này'}<span style="display:flex;gap:10px;align-items:center">${ME.vai === 'admin' ? `<button class="nut phu" style="flex:none;padding:4px 10px" onclick="moTTCT(CACHE.ctDang.ma)">+ Thỏa thuận riêng</button>` : ''}<a class="nho" href="#/chi-tra-kpi">Chi trả KPI →</a></span></h3>
     ${adm ? `<div class="kp-so" style="margin:0 0 8px"><span>Tổng <b>${vnd(th.tong)}</b></span><span>${ds.length} người tham gia</span></div>` : ''}
     ${ds.length ? `<div class="cuon"><table class="bang co-the"><thead><tr><th>Người</th><th>Việc</th>${adm ? '<th class="r">% nhận</th>' : ''}<th class="r">Số tiền</th></tr></thead><tbody>${dong}</tbody></table></div>` : ''}
@@ -2564,7 +2589,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.52 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.53 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
