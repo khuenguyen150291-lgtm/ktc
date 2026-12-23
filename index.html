@@ -134,7 +134,7 @@ label{display:block;font-size:12.5px;color:var(--phu);font-weight:500;margin:10p
 .sott.x{background:var(--xanh);color:#fff}.sott.d{background:var(--vang);color:var(--toi)}.sott.t{background:var(--do);color:#fff}.sott.q{background:#fff;border:1px dashed #98a2b3;color:#98a2b3}
 .bm-nhom{margin:12px 0 2px;padding:0 4px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--phu)}.bm-nhom:first-of-type{margin-top:0}
 .bm-dong{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 8px;border-bottom:1px solid #f0f2f5;cursor:pointer}.bm-dong:hover{background:#fcfcfd}.bm-dong.mo{background:var(--vangnhat);border-bottom-color:transparent}.bm-ten{font-weight:500}.bm-so{white-space:nowrap;font-size:13px;color:#344054;flex:none}
-.bm-ct{padding:4px 8px 12px 8px;border-bottom:1px solid #f0f2f5;background:#fffdf3}.bm-ol{margin:0;padding-left:22px;columns:2 260px;column-gap:28px}.bm-ol li{padding:2px 0;break-inside:avoid;font-size:13.5px}
+.bc{margin-top:4px}.bc-nhom{font-weight:600;margin-top:6px;color:var(--chu)}.bc-b{padding:4px 0 4px 8px;border-left:2px solid #eaecf0;margin:4px 0;overflow-wrap:anywhere}.bc-cc{font-size:11px;opacity:.75}.bc-do{color:#c00000}.bm-ct{padding:4px 8px 12px 8px;border-bottom:1px solid #f0f2f5;background:#fffdf3}.bm-ol{margin:0;padding-left:22px;columns:2 260px;column-gap:28px}.bm-ol li{padding:2px 0;break-inside:avoid;font-size:13.5px}
 .mg-cong{font-size:12.5px;font-weight:400;white-space:nowrap}.mg-dau{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.mg-dau b{font-weight:600}.mg-dau>a{white-space:nowrap}.mg-tom{margin:0 0 6px}.mg-tom b{color:var(--chu);font-weight:600}
 .mg-nhom{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 8px;margin-top:8px;background:#f5f6f8;border-radius:6px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#475467;cursor:pointer;user-select:none}.mg-nhom>span:last-child{font-weight:600;letter-spacing:0;text-transform:none;font-size:12.5px;white-space:nowrap}.mg-nhom.het{color:var(--xanh);background:var(--xanhnhat)}.mg-mui{color:var(--phu)}
 .mg-dong{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:8px;border-bottom:1px solid #f0f2f5;cursor:pointer}.mg-dong:last-child{border-bottom:0}.mg-dong:hover{background:#fcfcfd}.mg-dong.hien{background:var(--vangnhat)}
@@ -1658,17 +1658,24 @@ async function moTTCT(maCT) {
     <p style="margin:12px 0 0;display:flex;gap:8px"><button class="nut" id="tt_luu">Lưu vào bảng</button><button class="nut phu" onclick="dongHop()">Thôi</button></p>`);
   const bang = () => ds.find(b => b.id === $('#tt_bang').value) || {};
   // 0.7.56: người có bảng từng năm thì ghi vào bảng của năm thống nhất (chưa có bảng năm ấy: thêm dòng mới ở bảng đang có); nói trước sẽ ghi vào dòng đã có, và nhắc khi bảng năm khác đã có dòng công trình này
-  const coDong = id => ((x.thue || {}).nguoi || []).some(g => (g.dong || []).some(d => d.id === id));
-  const bangNam = b => { const n = ($('#tt_ngay').value || '').slice(0, 4), k = b.cac_nam || {}; return k[n] ? { ...k[n], nam: n } : { id: b.id, url: b.url, nam: b.nam || '', thieu: n && b.nam && String(b.nam) !== n ? n : '' }; };
-  const dongCu = b => { const k = b.cac_nam || {}, bn = bangNam(b); return Object.keys(k).filter(n => k[n].id !== bn.id && coDong(k[n].id)).concat(bn.thieu && coDong(bn.id) ? [b.nam] : []); };
+  // 0.7.59: công trình năm nào gọn ở bảng năm đó (anh Khuê 23/12/2026): năm lấy theo mã công trình, chưa có mã thì theo ngày thống nhất, đúng như máy xử lý (ttcChonBang_).
+  // dongGhi = dòng máy sẽ ghi vào, chọn y như ghiThoaThuanCTV_: thống nhất cùng năm với bảng thì các dòng của công trình; khác năm thì chỉ dòng ghi ngày của năm ấy, dòng chưa có số tiền;
+  // có ghi tiền hay giá trị thì bỏ dòng đã trả tiền; trong số còn lại ưu tiên dòng cùng việc; không còn dòng nào thì thêm dòng mới để giữ số cũ
+  const dongCT = id => ((x.thue || {}).nguoi || []).flatMap(g => (g.dong || []).filter(d => d.id === id)), coDong = id => dongCT(id).length > 0;
+  const namNgay = () => ($('#tt_ngay').value || isoNgay(new Date())).slice(0, 4), namCT = (/^KTC(\d\d)-/.exec(maCT || '') || [])[1];
+  const bangNam = b => { const n = namCT ? '20' + namCT : namNgay(), k = b.cac_nam || {}; return k[n] ? { ...k[n], nam: n } : { id: b.id, url: b.url, nam: b.nam || '', thieu: b.nam && String(b.nam) !== n ? n : '' }; };
+  const soTT = () => ({ gt: soNhap($('#tt_gt').value), pt: parseFloat(String($('#tt_pt').value).replace(',', '.')), tien: soNhap($('#tt_tien').value) }), viecSS = t => boDauGY(String(t || '').trim().slice(0, 200)).replace(/\s+/g, ' ').trim();
+  const dongGhi = bn => { const s = soTT(), n = namNgay(), v = viecSS($('#tt_viec').value); let k = dongCT(bn.id); if (bn.nam && String(bn.nam) !== n) k = k.filter(d => String(d.ngay || '').slice(0, 4) === n).concat(k.filter(d => !d.kpi && !d.chu)); if (s.tien || s.gt) k = k.filter(d => !d.da_tra); return k.find(d => viecSS(d.viec) === v) || k[0]; };
+  const dongCu = b => { const k = b.cac_nam || {}, bn = bangNam(b); return Object.keys(k).filter(n => k[n].id !== bn.id && coDong(k[n].id)).concat(coDong(bn.id) && !dongGhi(bn) ? [bn.nam] : []); };
   const ve = () => {
-    const b = bang(), bn = bangNam(b), cu = dongCu(b);
-    const gt = soNhap($('#tt_gt').value), pt = parseFloat(String($('#tt_pt').value).replace(',', '.')), tien = soNhap($('#tt_tien').value);
-    $('#tt_goi').innerHTML = (tien ? `Ghi vào bảng: ${vnd(tien)} đ.` : gt && pt ? `Ghi vào bảng: ${esc(fmtPt(pt))} × ${vnd(gt)} ≈ ${vnd(Math.round(gt * pt / 100 / 1000) * 1000)} đ (công thức).` : 'Chưa có số tiền: ô KPI để trống.')
-      + (bn.thieu ? ` Chưa có bảng năm ${esc(bn.thieu)}: thêm dòng mới vào bảng ${esc(b.nam)}.` : (b.cac_nam ? ` Bảng năm ${esc(bn.nam)}.` : '') + (coDong(bn.id) ? ' Công trình đã có dòng trong bảng: ghi vào dòng đó.' : '')) + (bn.url ? ` <a href="${esc(bn.url)}" target="_blank" rel="noopener">Mở bảng ↗</a>` : '')
+    const b = bang(), bn = bangNam(b), cu = dongCu(b), d = dongGhi(bn), themMoi = !d && coDong(bn.id);
+    const { gt, pt, tien } = soTT();
+    $('#tt_goi').innerHTML = (tien ? `Ghi vào bảng: ${vnd(tien)} đ.` : gt && pt ? `Ghi vào bảng: ${esc(fmtPt(pt))} × ${vnd(gt)} ≈ ${vnd(Math.round(gt * pt / 100 / 1000) * 1000)} đ (công thức).` : d && d.kpi ? (gt ? 'Chưa có % hay số tiền: số tiền đang có giữ nguyên, nếu là công thức theo giá trị thì tự tính lại.' : 'Chưa có số tiền: giữ số đang có.') : 'Chưa có số tiền: ô KPI để trống.')
+      + (bn.thieu ? ` Chưa có bảng năm ${esc(bn.thieu)}: ${d ? 'ghi' : 'thêm dòng mới'} vào bảng ${esc(b.nam)}.` : b.cac_nam ? ` Bảng năm ${esc(bn.nam)}${themMoi ? ': thêm dòng mới' : ''}.` : themMoi ? ' Thêm dòng mới.' : '')
+      + (d ? ` Ghi vào dòng ${d.dong} đã có${d.viec ? ` (${esc(d.viec.length > 60 ? d.viec.slice(0, 57) + '…' : d.viec)})` : ''}${d.kpi && (tien || gt && pt) ? `, thay số ${vnd(d.kpi)} đ` : ''}.` : '') + (bn.url ? ` <a href="${esc(bn.url)}" target="_blank" rel="noopener">Mở bảng ↗</a>` : '')
       + (cu.length ? `<br>Bảng năm ${esc(cu.join(', '))} đã có dòng công trình này: đổi thỏa thuận cũ thì bấm Sửa ở mục Thuê người.` : '');
   };
-  ['tt_bang', 'tt_ngay', 'tt_gt', 'tt_pt', 'tt_tien'].forEach(i => $('#' + i).addEventListener('input', ve)); $('#tt_bang').onchange = ve; ve();
+  ['tt_bang', 'tt_ngay', 'tt_viec', 'tt_gt', 'tt_pt', 'tt_tien'].forEach(i => $('#' + i).addEventListener('input', ve)); $('#tt_bang').onchange = ve; ve();
   goiY($('#tt_viec'), [...new Set(ds.flatMap(b => (b.hs || []).map(h => h.viec)).filter(Boolean))]);
   $('#tt_luu').onclick = async () => {
     const p = { bang_id: $('#tt_bang').value, ma_ct: maCT, ten_ct: $('#tt_ten').value.trim(), ngay: $('#tt_ngay').value, chu_tri: $('#tt_chu').value.trim(), viec: $('#tt_viec').value.trim(),
@@ -1696,6 +1703,7 @@ async function moSuaTT(i) {
       <div class="hang"><div><label>Giá trị công việc theo HĐ (đ)</label><input id="st_gt" inputmode="numeric" value="${x.gia_tri ? vnd(x.gia_tri) : ''}"></div><div><label>%</label><input id="st_pt" inputmode="decimal" value="${m ? esc(m[1]) : ''}"></div><div><label>Số tiền (đ)</label><input id="st_tien" inputmode="numeric" value="${x.kpi ? vnd(x.kpi) : ''}"></div></div>
       <div><label>Ghi chú</label><textarea id="st_gc" rows="4">${esc(x.ghi_chu || '')}</textarea></div>
       <p class="nho" style="margin:6px 0 0">Có % và giá trị HĐ thì số tiền tính bằng công thức trong bảng; muốn ghi số tiền cố định thì xóa ô %.</p>
+      ${d.da_tra ? '<p class="nho" style="margin:6px 0 0"><b>Dòng này đã trả tiền</b>, số đã trả trong bảng lấy theo ô số tiền: sửa số tiền hay giá trị là số đã trả đổi theo. Trả thêm thì dùng nút "+ Thỏa thuận riêng".</p>' : ''}
       <p style="margin:12px 0 0;display:flex;gap:8px"><button class="nut" id="st_luu">Lưu vào bảng</button><button class="nut phu" onclick="dongHop()">Thôi</button></p>`;
     $('#st_luu').onclick = async () => {
       const p = { bang_id: d.id, dong: d.dong, ten_ct: d.ten, viec: $('#st_viec').value.trim(), gia_tri: soNhap($('#st_gt').value), pt: $('#st_pt').value.trim(), kpi: soNhap($('#st_tien').value), ghi_chu: $('#st_gc').value };
@@ -2434,46 +2442,160 @@ function themMauMoc() {
 }
 
 /* ---------- 0.7.21: quy trình hiện ngay trong bộ mốc; mốc văn bản đăng muasamcong là khung của mọi bộ mốc dự án dùng vốn nhà nước (anh Khuê 03/12/2026) ---------- */
-// Quy trình chi thường xuyên (NĐ 138/2024), anh Khuê chốt 30/11/2026. 📢 = phải đăng muasamcong. Cột: [bước, A (< 500tr), B (500tr – < 15 tỷ), C (≥ 15 tỷ)]; dòng một phần tử là tên giai đoạn
+// 0.7.60: từng bước theo 3 bảng mẫu "0. Thời gian 231226" (Drive 2.3, anh Khuê duyệt 23/12/2026): 15, 32, 60 bước. Mỗi mốc gom vài bước; bấm "… bước" mới hiện.
+// [mốc thứ mấy trong KHUNG_MSC, tên nhóm việc (dòng đầu nhóm), 1 = phải đăng muasamcong (chữ đỏ), bước, hạn theo luật ('' là không có hạn cố định), đơn vị, căn cứ]
+const BUOC_CTX = {
+  'Chi thường xuyên dưới 100 triệu': [
+    [1,"Chủ trương, kinh phí",0,"Tờ trình đề nghị phê duyệt chủ trương và dự kiến chi phí, kèm thuyết minh nhiệm vụ: sự cần thiết, địa điểm, khối lượng dự kiến, dự kiến chi phí, nguồn vốn","","Bộ phận chuyên môn của chủ đầu tư lập, trình","NĐ 104/2026/NĐ-CP Điều 20 khoản 1"],
+    [2,"",0,"Quyết định phê duyệt chủ trương và dự kiến chi phí (Mẫu số 02 Phụ lục NĐ 104/2026)","","Thủ trưởng đơn vị (theo phân cấp)","NĐ 104/2026/NĐ-CP Điều 20 khoản 2; QĐ 70/2026/QĐ-UBND Điều 6 khoản 2"],
+    [3,"",0,"Quyết định giao dự toán kinh phí (dự toán năm … hoặc bổ sung)","","Cấp giao dự toán; chủ đầu tư lưu hồ sơ","NĐ 104/2026/NĐ-CP Điều 21 khoản 1, khoản 2 điểm a"],
+    [4,"Lập và phê duyệt dự toán",0,"Biên bản khảo sát hiện trạng: kích thước, tình trạng công trình, ảnh chụp","","Chủ đầu tư","TT 40/2026/TT-BXD Điều 4"],
+    [5,"",0,"Hồ sơ dự toán sửa chữa: thuyết minh, bản vẽ, bảng khối lượng, dự toán","","Chủ đầu tư tự lập","Luật Xây dựng 135/2025/QH15 Điều 40, Điều 76; NĐ 217/2026/NĐ-CP Điều 27 khoản 4"],
+    [6,"",0,"Quyết định phê duyệt thiết kế, dự toán sửa chữa: nội dung sửa chữa, giá trị, nguồn vốn, thời gian thực hiện","","Thủ trưởng đơn vị là chủ đầu tư","NĐ 104/2026/NĐ-CP Điều 21 khoản 2 điểm a"],
+    [11,"Chọn đơn vị thi công",0,"Quyết định chọn đơn vị thi công (giá không quá 100 triệu đồng) và cử người giám sát","","Thủ trưởng đơn vị là chủ đầu tư","NĐ 214/2025/NĐ-CP Điều 80 khoản 4 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP); Luật Xây dựng 135/2025/QH15 Điều 56, Điều 60"],
+    [11,"",0,"Hợp đồng thi công kèm bảng giá: khối lượng, giá, tiến độ, thanh toán, bảo hành","","Chủ đầu tư và nhà thầu","NĐ 214/2025/NĐ-CP Điều 80 khoản 4 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP)"],
+    [11,"Thi công, nghiệm thu",0,"Nhật ký thi công, ảnh trước, trong và sau khi làm","","Nhà thầu thi công; người giám sát","NĐ 207/2026/NĐ-CP Điều 15 khoản 13"],
+    [11,"",0,"Biên bản nghiệm thu hoàn thành, bàn giao đưa vào sử dụng (kèm thanh lý hợp đồng nếu hợp đồng không yêu cầu lập riêng)","","Chủ đầu tư và nhà thầu","NĐ 207/2026/NĐ-CP Điều 24"],
+    [11,"Thanh toán, quyết toán",0,"Bảng xác định giá trị khối lượng công việc hoàn thành","","Chủ đầu tư và nhà thầu","Theo hợp đồng đã ký"],
+    [11,"",0,"Hóa đơn giá trị gia tăng","","Nhà thầu thi công","NĐ 214/2025/NĐ-CP Điều 80 khoản 4 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP)"],
+    [11,"",0,"Chứng từ chuyển tiền và hồ sơ thanh toán gửi Kho bạc Nhà nước","","Chủ đầu tư","NĐ 104/2026/NĐ-CP Điều 21 khoản 2 điểm c; NĐ 347/2025/NĐ-CP Điều 6"],
+    [11,"",0,"Quyết toán kinh phí (chung báo cáo quyết toán năm …)","cùng báo cáo quyết toán năm …","Chủ đầu tư","NĐ 104/2026/NĐ-CP Điều 22 khoản 1"],
+    [11,"",0,"Hết thời gian bảo hành: kiểm tra, xác nhận hoàn thành bảo hành, hoàn trả tiền hoặc giải tỏa bảo lãnh bảo hành (nếu hợp đồng có giữ bảo hành)","bảo hành tối thiểu 12 tháng","Chủ đầu tư và nhà thầu","NĐ 207/2026/NĐ-CP Điều 32, Điều 33"]
+  ],
+  'Chi thường xuyên từ 100 đến dưới 500 triệu': [
+    [1,"Chủ trương và dự kiến chi phí thực hiện",0,"Lập hồ sơ báo cáo đề xuất chủ trương và dự kiến chi phí (sự cần thiết, mục tiêu, quy mô, địa điểm, khối lượng, dự kiến chi phí)","","Bộ phận chuyên môn của chủ đầu tư lập, trình","NĐ 104/2026/NĐ-CP Điều 20 khoản 1"],
+    [1,"",0,"Tờ trình phê duyệt chủ trương và dự kiến chi phí thực hiện","","Bộ phận chuyên môn của chủ đầu tư trình","NĐ 104/2026/NĐ-CP Điều 20 khoản 1"],
+    [2,"",0,"Quyết định phê duyệt chủ trương và dự kiến chi phí thực hiện (Mẫu số 02 Phụ lục NĐ 104/2026)","","Thủ trưởng đơn vị (theo phân cấp)","NĐ 104/2026/NĐ-CP Điều 20 khoản 2; QĐ 70/2026/QĐ-UBND Điều 6 khoản 2"],
+    [3,"",0,"Quyết định giao dự toán kinh phí chi thường xuyên thực hiện nhiệm vụ (đã giao đầu năm thì bỏ dòng này)","","UBND xã","NĐ 104/2026/NĐ-CP Điều 21 khoản 1, khoản 2"],
+    [4,"Nhiệm vụ, chọn đơn vị tư vấn, ký hợp đồng tư vấn",0,"Lập, trình nhiệm vụ và dự toán chi phí quản lý dự án, lập dự toán, thẩm tra (1 bộ chung)","","Bộ phận chuyên môn của chủ đầu tư lập, trình","NĐ 206/2026/NĐ-CP Điều 25; TT 36/2026/TT-BXD Phụ lục VI; TT 40/2026/TT-BXD; TT 38/2026/TT-BXD"],
+    [4,"",0,"Quyết định phê duyệt nhiệm vụ, dự toán và đơn vị thực hiện quản lý dự án, lập dự toán, thẩm tra (mỗi gói không quá 100 triệu đồng)","","Chủ đầu tư","NĐ 104/2026/NĐ-CP Điều 21 khoản 2 điểm a; NĐ 214/2025/NĐ-CP Điều 80 khoản 4 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP)"],
+    [5,"",0,"Ký 3 hợp đồng: tư vấn quản lý dự án, lập dự toán, thẩm tra","","Chủ đầu tư và các đơn vị tư vấn","NĐ 214/2025/NĐ-CP Điều 80 khoản 4; NĐ 210/2026/NĐ-CP"],
+    [6,"Khảo sát hiện trạng, lập và phê duyệt dự toán",0,"Khảo sát hiện trạng, đo vẽ khối lượng sửa chữa","","Đơn vị tư vấn","Luật Xây dựng 135/2025/QH15; NĐ 217/2026/NĐ-CP"],
+    [7,"",0,"Thiết kế, lập dự toán sửa chữa (thuyết minh, bản vẽ hiện trạng, bản vẽ sửa chữa, dự toán)","","Đơn vị tư vấn","TT 40/2026/TT-BXD Điều 4; NĐ 217/2026/NĐ-CP Điều 27 khoản 4"],
+    [8,"",0,"Thẩm tra dự toán sửa chữa","","Đơn vị thẩm tra","TT 40/2026/TT-BXD; NĐ 206/2026/NĐ-CP"],
+    [9,"",0,"Quyết định phê duyệt thiết kế, dự toán sửa chữa (không lập BCKTKT, không thẩm định)","","Chủ đầu tư","NĐ 104/2026/NĐ-CP Điều 21 khoản 2 điểm a; NĐ 217/2026/NĐ-CP Điều 27 khoản 4"],
+    [11,"",0,"Nghiệm thu, bàn giao hồ sơ dự toán sửa chữa","","Chủ đầu tư và đơn vị tư vấn","Hợp đồng tư vấn; NĐ 210/2026/NĐ-CP"],
+    [14,"Lựa chọn nhà thầu thi công, đơn vị giám sát",0,"Tờ trình kế hoạch lựa chọn nhà thầu gói thi công","","Bộ phận chuyên môn của chủ đầu tư lập, trình","Luật Đấu thầu 22/2023/QH15; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [14,"",1,"Quyết định phê duyệt kế hoạch lựa chọn nhà thầu gói thi công; đăng tải KHLCNT trên Hệ thống mạng đấu thầu quốc gia","chậm nhất 05 ngày làm việc kể từ ngày phê duyệt","Chủ đầu tư","Luật Đấu thầu 22/2023/QH15 Điều 8 khoản 4; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [14,"",1,"Gửi dự thảo hợp đồng cho nhà thầu trên Hệ thống mạng đấu thầu quốc gia; hoàn thiện, thương thảo hợp đồng","","Chủ đầu tư và nhà thầu","NĐ 214/2025/NĐ-CP Điều 80 khoản 3 điểm a, b (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP)"],
+    [14,"",1,"Quyết định phê duyệt kết quả lựa chọn nhà thầu thi công; đăng tải KQLCNT trên Hệ thống mạng đấu thầu quốc gia","chậm nhất 05 ngày làm việc kể từ ngày phê duyệt","Chủ đầu tư","Luật Đấu thầu 22/2023/QH15 Điều 8 khoản 4; NĐ 214/2025/NĐ-CP Điều 33 khoản 5, Điều 80 khoản 3"],
+    [14,"",1,"Ký hợp đồng thi công; đăng tải thông tin chủ yếu của hợp đồng trên Hệ thống mạng đấu thầu quốc gia","chậm nhất 05 ngày làm việc kể từ ngày hợp đồng có hiệu lực","Chủ đầu tư và nhà thầu","Luật Đấu thầu 22/2023/QH15 Điều 8 khoản 4"],
+    [14,"",0,"Quyết định chọn đơn vị giám sát, ký hợp đồng giám sát (gói không quá 100 triệu đồng, không đưa vào KHLCNT, không phải đăng tải)","","Chủ đầu tư và đơn vị giám sát","NĐ 214/2025/NĐ-CP Điều 80 khoản 4 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP); NĐ 207/2026/NĐ-CP"],
+    [14,"Tổ chức thi công, nghiệm thu",0,"Quyết định thành lập ban chỉ huy công trường; quyết định cử cán bộ giám sát","","Nhà thầu thi công; đơn vị giám sát","NĐ 207/2026/NĐ-CP Điều 15 khoản 2, Điều 16 khoản 3, Điều 20"],
+    [14,"",0,"Lập, chấp thuận biện pháp tổ chức thi công và tiến độ","","Chủ đầu tư, nhà thầu, giám sát","Luật Xây dựng 135/2025/QH15; NĐ 207/2026/NĐ-CP"],
+    [14,"",0,"Thông báo khởi công","","Chủ đầu tư","NĐ 207/2026/NĐ-CP Điều 12 khoản 2, Phụ lục V"],
+    [14,"",0,"Bàn giao mặt bằng thi công, khởi công","","Chủ đầu tư, nhà thầu, giám sát","Luật Xây dựng 135/2025/QH15; NĐ 207/2026/NĐ-CP"],
+    [14,"",0,"Thi công sửa chữa, giám sát: kiểm tra vật liệu đầu vào, lấy mẫu thí nghiệm, nghiệm thu công việc, ghi nhật ký thi công, nhật ký giám sát","nghiệm thu công việc trong 24 giờ kể từ khi nhận phiếu yêu cầu","Nhà thầu thi công; đơn vị giám sát","Luật Xây dựng 135/2025/QH15; NĐ 207/2026/NĐ-CP"],
+    [14,"",0,"Lập, xác nhận bản vẽ hoàn công","","Nhà thầu thi công; đơn vị giám sát","NĐ 207/2026/NĐ-CP Điều 15, Phụ lục IIb"],
+    [14,"",0,"Báo cáo hoàn thành công tác giám sát","","Đơn vị giám sát","Luật Xây dựng 135/2025/QH15; NĐ 207/2026/NĐ-CP"],
+    [14,"",1,"Nghiệm thu hoàn thành, bàn giao; xuất hóa đơn; đăng tải kết quả thực hiện hợp đồng của nhà thầu trên Hệ thống mạng đấu thầu quốc gia","","Chủ đầu tư, tư vấn QLDA, giám sát, nhà thầu","NĐ 207/2026/NĐ-CP; Luật Đấu thầu 22/2023/QH15 Điều 7, Điều 8"],
+    [14,"Thanh toán, thanh lý, quyết toán",0,"Bảng xác định giá trị khối lượng công việc hoàn thành","","Chủ đầu tư và nhà thầu","Hợp đồng thi công; NĐ 210/2026/NĐ-CP"],
+    [14,"",0,"Nghiệm thu công tác tư vấn (QLDA, thẩm tra, giám sát)","","Chủ đầu tư và các đơn vị tư vấn","Hợp đồng tư vấn; NĐ 210/2026/NĐ-CP"],
+    [14,"",0,"Hồ sơ thanh toán qua Kho bạc Nhà nước","","Chủ đầu tư","NĐ 104/2026/NĐ-CP Điều 21 khoản 2 điểm c; NĐ 347/2025/NĐ-CP Điều 6"],
+    [14,"",0,"Thanh lý hợp đồng thi công, hợp đồng tư vấn","","Chủ đầu tư, nhà thầu, các đơn vị tư vấn","NĐ 210/2026/NĐ-CP; hợp đồng đã ký"],
+    [14,"",0,"Quyết toán kinh phí chi thường xuyên (chung báo cáo quyết toán năm …)","","Chủ đầu tư","NĐ 104/2026/NĐ-CP Điều 22 khoản 1"],
+    [14,"",0,"Hết thời gian bảo hành: kiểm tra, xác nhận hoàn thành bảo hành, hoàn trả tiền hoặc giải tỏa bảo lãnh bảo hành","bảo hành tối thiểu 12 tháng","Chủ đầu tư và nhà thầu","NĐ 207/2026/NĐ-CP Điều 32, Điều 33"]
+  ],
+  'Chi thường xuyên từ 500 triệu đến 20 tỷ': [
+    [1,"Đề xuất nhu cầu",0,"Tờ trình đề xuất nhu cầu sửa chữa","","Đơn vị có nhu cầu","NĐ 104/2026/NĐ-CP Chương VI"],
+    [1,"",0,"Thông báo giao nhiệm vụ","","UBND xã","NĐ 104/2026/NĐ-CP Chương VI"],
+    [2,"Chủ trương và dự kiến chi phí thực hiện",0,"Lập thuyết minh nhiệm vụ và dự kiến chi phí thực hiện","","Phòng Kinh tế xã","NĐ 104/2026/NĐ-CP Điều 20 khoản 1"],
+    [2,"",0,"Tờ trình phê duyệt chủ trương và dự kiến chi phí thực hiện","","Phòng Kinh tế xã","NĐ 104/2026/NĐ-CP Điều 20 khoản 1"],
+    [2,"",0,"Quyết định phê duyệt chủ trương và dự kiến chi phí thực hiện (Mẫu số 02 Phụ lục NĐ 104/2026)","","UBND xã; dưới 01 tỷ đồng: thủ trưởng đơn vị dự toán cấp I cấp xã","NĐ 104/2026/NĐ-CP Điều 20 khoản 2; QĐ 70/2026/QĐ-UBND Điều 6 khoản 2"],
+    [3,"",0,"Quyết định giao dự toán kinh phí chi thường xuyên thực hiện nhiệm vụ (đã giao đầu năm thì bỏ dòng này)","","UBND xã","NĐ 104/2026/NĐ-CP Điều 21 khoản 1"],
+    [4,"Nhiệm vụ, dự toán quản lý dự án (bộ riêng, duyệt trước)",0,"Lập nhiệm vụ và dự toán tư vấn quản lý dự án","","Phòng Kinh tế xã","NĐ 217/2026/NĐ-CP Điều 45, Điều 46; NĐ 206/2026/NĐ-CP Điều 25; TT 36/2026/TT-BXD Điều 14, Phụ lục VI; TT 7/2026/TT-BNV"],
+    [4,"",0,"Tờ trình phê duyệt nhiệm vụ và dự toán tư vấn quản lý dự án","","Bộ phận chuyên môn của chủ đầu tư","NĐ 206/2026/NĐ-CP Điều 25"],
+    [4,"",0,"Quyết định phê duyệt nhiệm vụ và dự toán tư vấn quản lý dự án","","Chủ đầu tư (Phòng Kinh tế xã)","NĐ 206/2026/NĐ-CP Điều 25"],
+    [5,"Nhiệm vụ khảo sát, lập BCKTKT",0,"Lập nhiệm vụ và dự toán khảo sát, lập BCKTKT","","Phòng Kinh tế xã","NĐ 217/2026/NĐ-CP Điều 11; NĐ 206/2026/NĐ-CP; TT 36, 37, 38/2026/TT-BXD"],
+    [5,"",0,"Thông báo kết quả thẩm định nhiệm vụ và dự toán","","Tổ thẩm định Phòng Kinh tế xã","Luật Xây dựng 135/2025/QH15; NĐ 217/2026/NĐ-CP; NĐ 206/2026/NĐ-CP"],
+    [5,"",0,"Quyết định phê duyệt nhiệm vụ và dự toán khảo sát, lập BCKTKT","","Chủ đầu tư (Phòng Kinh tế xã)","NĐ 217/2026/NĐ-CP Điều 11; NĐ 206/2026/NĐ-CP"],
+    [6,"Lựa chọn nhà thầu tư vấn, ký hợp đồng tư vấn",0,"Tờ trình kế hoạch lựa chọn nhà thầu tư vấn (quản lý dự án; khảo sát, lập BCKTKT)","","Bộ phận chuyên môn của chủ đầu tư","Luật Đấu thầu 22/2023/QH15; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [6,"",1,"Quyết định phê duyệt kế hoạch lựa chọn nhà thầu tư vấn; đăng tải KHLCNT trên Hệ thống mạng đấu thầu quốc gia","chậm nhất 05 ngày làm việc kể từ ngày phê duyệt","Chủ đầu tư (Phòng Kinh tế xã)","Luật Đấu thầu 22/2023/QH15 Điều 8 khoản 4; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [7,"",0,"Đơn xin nhận thầu tư vấn quản lý dự án","","Đơn vị tư vấn QLDA","Luật Đấu thầu 22/2023/QH15; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [7,"",1,"Gửi dự thảo hợp đồng cho nhà thầu trên Hệ thống mạng đấu thầu quốc gia; thương thảo, hoàn thiện hợp đồng tư vấn quản lý dự án","","Chủ đầu tư và đơn vị tư vấn QLDA","NĐ 214/2025/NĐ-CP Điều 80 khoản 3 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP)"],
+    [7,"",1,"Quyết định phê duyệt kết quả lựa chọn nhà thầu tư vấn quản lý dự án; đăng tải KQLCNT trên Hệ thống mạng đấu thầu quốc gia","chậm nhất 05 ngày làm việc kể từ ngày phê duyệt","Chủ đầu tư (Phòng Kinh tế xã)","Luật Đấu thầu 22/2023/QH15 Điều 8 khoản 4; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP); NĐ 214/2025/NĐ-CP Điều 80 khoản 3 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP)"],
+    [8,"",1,"Ký hợp đồng tư vấn quản lý dự án; đăng tải thông tin chủ yếu của hợp đồng trên Hệ thống mạng đấu thầu quốc gia","chậm nhất 05 ngày làm việc kể từ ngày hợp đồng có hiệu lực","Chủ đầu tư và đơn vị tư vấn QLDA","Luật Đấu thầu 22/2023/QH15 Điều 8 khoản 4; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [8,"",0,"Thông báo người đại diện, bộ máy trực tiếp quản lý dự án","","Đơn vị tư vấn QLDA","NĐ 217/2026/NĐ-CP Điều 46 khoản 3"],
+    [7,"",0,"Đơn xin chỉ định thầu, kiểm tra năng lực, tờ trình đề xuất đơn vị khảo sát, lập BCKTKT","","Đơn vị tư vấn; tư vấn QLDA","Luật Đấu thầu 22/2023/QH15; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [7,"",1,"Gửi dự thảo hợp đồng cho nhà thầu trên Hệ thống mạng đấu thầu quốc gia; thương thảo, hoàn thiện hợp đồng khảo sát, lập BCKTKT","","Chủ đầu tư và đơn vị tư vấn","NĐ 214/2025/NĐ-CP Điều 80 khoản 3 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP)"],
+    [7,"",1,"Quyết định phê duyệt kết quả lựa chọn nhà thầu khảo sát, lập BCKTKT; đăng tải KQLCNT trên Hệ thống mạng đấu thầu quốc gia","chậm nhất 05 ngày làm việc kể từ ngày phê duyệt","Chủ đầu tư (Phòng Kinh tế xã)","Luật Đấu thầu 22/2023/QH15 Điều 8 khoản 4; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP); NĐ 214/2025/NĐ-CP Điều 80 khoản 3 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP)"],
+    [8,"",1,"Ký hợp đồng khảo sát, lập BCKTKT; đăng tải thông tin chủ yếu của hợp đồng trên Hệ thống mạng đấu thầu quốc gia","chậm nhất 05 ngày làm việc kể từ ngày hợp đồng có hiệu lực","Chủ đầu tư và đơn vị tư vấn","Luật Đấu thầu 22/2023/QH15 Điều 8 khoản 4; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [9,"Khảo sát, lập báo cáo kinh tế - kỹ thuật",0,"Lập, trình phương án kỹ thuật khảo sát xây dựng","","Đơn vị khảo sát lập; bộ phận chuyên môn của chủ đầu tư trình","NĐ 217/2026/NĐ-CP Điều 12"],
+    [9,"",0,"Quyết định phê duyệt phương án kỹ thuật khảo sát xây dựng","","Chủ đầu tư (Phòng Kinh tế xã)","NĐ 217/2026/NĐ-CP Điều 12"],
+    [10,"",0,"Khảo sát; lập báo cáo kết quả khảo sát","","Đơn vị khảo sát","NĐ 217/2026/NĐ-CP Điều 13, Điều 14"],
+    [10,"",0,"Nghiệm thu kết quả khảo sát; thông báo nghiệm thu, phê duyệt báo cáo kết quả khảo sát","","Chủ đầu tư (Phòng Kinh tế xã)","NĐ 217/2026/NĐ-CP Điều 15"],
+    [11,"",0,"Lập hồ sơ BCKTKT (thuyết minh, bản vẽ thi công, tổng mức đầu tư, dự toán)","","Đơn vị tư vấn","NĐ 217/2026/NĐ-CP Điều 30; NĐ 206/2026/NĐ-CP"],
+    [12,"",0,"Thẩm tra BCKTKT (chỉ khi chủ đầu tư thuê): quyết định phê duyệt nhiệm vụ, dự toán và đơn vị thẩm tra; ký hợp đồng; báo cáo kết quả thẩm tra; nghiệm thu (gói không quá 100 triệu đồng, không đăng tải)","","Chủ đầu tư và đơn vị thẩm tra","NĐ 217/2026/NĐ-CP Điều 30, vận dụng Mẫu số 11 Phụ lục I; NĐ 214/2025/NĐ-CP Điều 80 khoản 4 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP)"],
+    [13,"",0,"Tờ trình thẩm định BCKTKT","","Tư vấn QLDA","NĐ 217/2026/NĐ-CP Điều 31"],
+    [13,"",0,"Thông báo kết quả thẩm định BCKTKT","","Phòng Kinh tế xã","NĐ 217/2026/NĐ-CP Điều 31"],
+    [14,"",0,"Quyết định phê duyệt BCKTKT","","Chủ tịch UBND xã","NĐ 217/2026/NĐ-CP Điều 39, Mẫu số 10 Phụ lục I"],
+    [16,"",0,"Nghiệm thu, bàn giao hồ sơ BCKTKT","","Chủ đầu tư và đơn vị tư vấn","Hợp đồng tư vấn; NĐ 210/2026/NĐ-CP"],
+    [19,"Kế hoạch lựa chọn nhà thầu thi công, giám sát",0,"Tờ trình kế hoạch lựa chọn nhà thầu thi công, giám sát","","Tư vấn QLDA","Luật Đấu thầu 22/2023/QH15; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [19,"",1,"Quyết định phê duyệt kế hoạch lựa chọn nhà thầu thi công, giám sát; đăng tải KHLCNT trên Hệ thống mạng đấu thầu quốc gia","chậm nhất 05 ngày làm việc kể từ ngày phê duyệt","Chủ đầu tư (Phòng Kinh tế xã)","Luật Đấu thầu 22/2023/QH15 Điều 8 khoản 4; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [19,"Lựa chọn nhà thầu thi công, giám sát, ký hợp đồng",0,"Đơn xin chỉ định thầu, kiểm tra năng lực, tờ trình đề xuất đơn vị thi công, giám sát","","Nhà thầu; tư vấn QLDA","Luật Đấu thầu 22/2023/QH15; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [19,"",1,"Gửi dự thảo hợp đồng cho nhà thầu trên Hệ thống mạng đấu thầu quốc gia; thương thảo, hoàn thiện hợp đồng thi công, giám sát","","Chủ đầu tư và nhà thầu","NĐ 214/2025/NĐ-CP Điều 80 khoản 3 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP)"],
+    [19,"",1,"Quyết định phê duyệt kết quả lựa chọn nhà thầu thi công, giám sát; đăng tải KQLCNT trên Hệ thống mạng đấu thầu quốc gia","chậm nhất 05 ngày làm việc kể từ ngày phê duyệt","Chủ đầu tư (Phòng Kinh tế xã)","Luật Đấu thầu 22/2023/QH15 Điều 8 khoản 4; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP); NĐ 214/2025/NĐ-CP Điều 80 khoản 3 (sửa đổi bởi Điều 6 NĐ 349/2026/NĐ-CP)"],
+    [19,"",1,"Ký hợp đồng thi công, hợp đồng giám sát; đăng tải thông tin chủ yếu của hợp đồng trên Hệ thống mạng đấu thầu quốc gia","chậm nhất 05 ngày làm việc kể từ ngày hợp đồng có hiệu lực","Chủ đầu tư và nhà thầu","Luật Đấu thầu 22/2023/QH15 Điều 8 khoản 4; NĐ 214/2025/NĐ-CP (sửa đổi bởi NĐ 165/2026, 170/2026, 349/2026/NĐ-CP)"],
+    [19,"Tổ chức thi công, nghiệm thu",0,"Quyết định thành lập ban chỉ huy công trường","","Nhà thầu thi công","NĐ 207/2026/NĐ-CP Điều 15 khoản 2"],
+    [19,"",0,"Quyết định cử cán bộ giám sát; đề cương giám sát","","Đơn vị giám sát","NĐ 207/2026/NĐ-CP Điều 16 khoản 3, Điều 20"],
+    [19,"",0,"Lập, chấp thuận biện pháp tổ chức thi công và tiến độ","","Nhà thầu thi công; chủ đầu tư","Luật Xây dựng 135/2025/QH15; NĐ 207/2026/NĐ-CP"],
+    [19,"",0,"Thông báo khởi công","","Chủ đầu tư (Phòng Kinh tế xã)","NĐ 207/2026/NĐ-CP Điều 12 khoản 2, Phụ lục V"],
+    [19,"",0,"Bàn giao mặt bằng thi công, khởi công","","Chủ đầu tư và các đơn vị","Luật Xây dựng 135/2025/QH15; NĐ 207/2026/NĐ-CP"],
+    [19,"",0,"Thi công, giám sát: kiểm tra vật liệu đầu vào, lấy mẫu thí nghiệm, nghiệm thu công việc, ghi nhật ký thi công, nhật ký giám sát","nghiệm thu công việc trong 24 giờ kể từ khi nhận phiếu yêu cầu","Nhà thầu thi công; đơn vị giám sát","NĐ 207/2026/NĐ-CP Điều 14, 15, 20, 22"],
+    [19,"",0,"Báo cáo giám sát định kỳ (kỳ báo cáo theo hợp đồng giám sát)","","Đơn vị giám sát","NĐ 207/2026/NĐ-CP Điều 20 khoản 3, Phụ lục IVa"],
+    [19,"",0,"Lập, xác nhận bản vẽ hoàn công","","Nhà thầu thi công; đơn vị giám sát","NĐ 207/2026/NĐ-CP Điều 15, Phụ lục IIb"],
+    [19,"",0,"Báo cáo hoàn thành công tác giám sát","","Đơn vị giám sát","NĐ 207/2026/NĐ-CP Điều 20 khoản 3, Phụ lục IVb"],
+    [19,"",0,"Báo cáo giám sát tác giả","","Đơn vị thiết kế","NĐ 207/2026/NĐ-CP Điều 21"],
+    [19,"",1,"Nghiệm thu hoàn thành công trình đưa vào sử dụng; đăng tải kết quả thực hiện hợp đồng của nhà thầu trên Hệ thống mạng đấu thầu quốc gia","","Chủ đầu tư và các đơn vị","NĐ 207/2026/NĐ-CP; Luật Đấu thầu 22/2023/QH15 Điều 7, Điều 8"],
+    [19,"",0,"Nghiệm thu khối lượng hoàn thành hợp đồng; bàn giao công trình đưa vào sử dụng","","Chủ đầu tư, nhà thầu, đơn vị sử dụng","Luật Xây dựng 135/2025/QH15; NĐ 207/2026/NĐ-CP"],
+    [19,"",0,"Lập danh mục, tập hợp hồ sơ hoàn thành công trình","","Chủ đầu tư (Phòng Kinh tế xã); tư vấn QLDA","NĐ 207/2026/NĐ-CP Điều 28, Phụ lục VII"],
+    [19,"",0,"Báo cáo hoàn thành công trình của tư vấn QLDA; nghiệm thu công tác QLDA, giám sát","","Tư vấn QLDA; đơn vị giám sát; chủ đầu tư","Hợp đồng tư vấn; NĐ 210/2026/NĐ-CP"],
+    [19,"Thanh toán, quyết toán",0,"Hồ sơ thanh toán qua Kho bạc Nhà nước","","Chủ đầu tư (Phòng Kinh tế xã)","NĐ 104/2026/NĐ-CP Điều 21; NĐ 347/2025/NĐ-CP"],
+    [19,"",0,"Quyết toán A-B, thanh lý hợp đồng thi công, hợp đồng tư vấn","","Chủ đầu tư và nhà thầu","NĐ 193/2026/NĐ-CP; NĐ 210/2026/NĐ-CP"],
+    [19,"",0,"Lập báo cáo quyết toán (Mẫu 01 đến 07/QTDA); kiểm toán độc lập báo cáo quyết toán (nếu thuộc diện phải kiểm toán)","4 tháng kể từ ngày bàn giao","Chủ đầu tư; đơn vị kiểm toán","NĐ 193/2026/NĐ-CP Điều 9, Điều 21; TT 73/2026/TT-BTC"],
+    [19,"",0,"Tờ trình đề nghị thẩm tra, phê duyệt quyết toán","","Chủ đầu tư (Phòng Kinh tế xã)","NĐ 193/2026/NĐ-CP; TT 73/2026/TT-BTC"],
+    [19,"",0,"Báo cáo kết quả thẩm tra quyết toán","2 tháng","Cơ quan chủ trì thẩm tra quyết toán","NĐ 193/2026/NĐ-CP Điều 19, Điều 21"],
+    [19,"",0,"Quyết định phê duyệt quyết toán","7 ngày","Chủ tịch UBND xã","NĐ 193/2026/NĐ-CP Điều 8, Điều 21; TT 73/2026/TT-BTC Mẫu 10/QTDA"],
+    [19,"",0,"Hết thời gian bảo hành: nhà thầu báo cáo hoàn thành bảo hành; chủ đầu tư kiểm tra, xác nhận, hoàn trả tiền hoặc giải tỏa bảo lãnh bảo hành","bảo hành tối thiểu 12 tháng","Chủ đầu tư và nhà thầu","NĐ 207/2026/NĐ-CP Điều 32, Điều 33"]
+  ]
+};
+// Quy trình chi thường xuyên từ 20 tỷ (NĐ 138/2024), anh Khuê chốt 30/11/2026. 📢 = phải đăng muasamcong
 const QT_CTX = [
-  ['I. CHUẨN BỊ'],
-  ['Đề xuất nhu cầu', 'Tờ trình + sơ bộ kinh phí', 'Tờ trình + báo cáo hiện trạng, quy mô', 'Báo cáo đề xuất đầy đủ (sự cần thiết, quy mô, kinh phí, nguồn)'],
-  ['Chấp thuận chủ trương', 'Thủ trưởng/cơ quan chủ quản đồng ý (có thể gộp khi giao dự toán)', 'VB chấp thuận của cấp trên/UBND, giao CĐT', 'VB chấp thuận của cấp có thẩm quyền + ý kiến cơ quan tài chính'],
-  ['Bố trí vốn', 'Có trong dự toán NS năm', 'Có trong dự toán NS năm', 'Dự toán NS năm + KH trung hạn'],
-  ['Duyệt dự toán chuẩn bị', 'Gộp chung', 'CĐT duyệt (khảo sát, lập BCKTKT)', 'CĐT duyệt (khảo sát, lập dự án)'],
-  ['KHLCNT gói tư vấn', '📢', '📢', '📢'],
-  ['Chọn tư vấn khảo sát, thiết kế', 'Chỉ định thầu rút gọn', 'Chỉ định thầu rút gọn', 'Chỉ định thầu nếu ≤ ~800tr, vượt thì chào hàng/đấu thầu 📢 TBMT'],
-  ['KQ chọn tư vấn', '📢', '📢', '📢'],
-  ['Nhiệm vụ khảo sát, thiết kế', 'Không / đơn giản', 'CĐT duyệt', 'CĐT duyệt'],
-  ['Khảo sát', 'Kiểm tra hiện trạng', 'Báo cáo khảo sát, CĐT nghiệm thu', 'Khảo sát đầy đủ'],
-  ['Lập hồ sơ', 'Dự toán + bản vẽ đơn giản', 'BCKTKT (TK BVTC + dự toán)', 'Dự án (BCNCKT) + TK cơ sở'],
-  ['Thẩm tra', 'Tùy chọn', 'Thuê thẩm tra TK, dự toán (📢 nếu chọn thầu)', 'Bắt buộc thẩm tra 📢'],
-  ['Thẩm định', 'Đơn vị tự xem xét', 'Cơ quan chuyên môn XD', 'Cơ quan chuyên môn XD (dự án)'],
-  ['Phê duyệt', 'Thủ trưởng duyệt dự toán', 'Duyệt BCKTKT', 'Duyệt dự án'],
-  ['TK BVTC – dự toán', '(đã gộp)', '(đã gộp)', 'Lập, thẩm định, duyệt TK BVTC'],
-  ['Giấy phép xây dựng', 'Không cần', 'Miễn', 'Miễn nếu đủ điều kiện, nếu không phải xin'],
-  ['II. LỰA CHỌN NHÀ THẦU'],
-  ['KHLCNT thi công + TVGS', '📢 (5 ngày LV từ ngày duyệt)', '📢', '📢'],
-  ['Hình thức thi công', 'Chỉ định thầu rút gọn', '≤ ~2 tỷ: chỉ định thầu; > 2 tỷ: chào hàng/đấu thầu rộng rãi', 'Đấu thầu rộng rãi qua mạng'],
-  ['Mời thầu, HSMT', 'Gửi dự thảo HĐ', '📢 TBMT + HSMT (nếu đấu thầu)', '📢 TBMT + HSMT'],
-  ['Làm rõ, sửa HSMT', 'Không', '📢 nếu có', '📢 nếu có'],
-  ['Mở thầu, đánh giá', 'Thương thảo', 'Mở thầu trên hệ thống, đánh giá', 'Mở thầu trên hệ thống, đánh giá'],
-  ['Thẩm định + duyệt KQLCNT', '📢', '📢', '📢'],
-  ['Ký hợp đồng', 'Đăng thông tin HĐ 📢', '📢', '📢'],
-  ['III. THI CÔNG'],
-  ['Giám sát', 'Đơn vị tự làm hoặc thuê', 'Thuê TVGS', 'Thuê TVGS'],
-  ['Khởi công, thông báo', 'Không bắt buộc', 'Thông báo khởi công', 'Thông báo khởi công tới cơ quan QLNN'],
-  ['Nghiệm thu công việc, giai đoạn', 'Đơn giản', 'Đầy đủ', 'Đầy đủ + kiểm tra công tác nghiệm thu của CQNN'],
-  ['Nghiệm thu hoàn thành', 'CĐT + nhà thầu', 'CĐT + TVGS + nhà thầu', 'CĐT + TVGS + nhà thầu + chấp thuận nghiệm thu của CQ chuyên môn'],
-  ['IV. KẾT THÚC'],
-  ['Quyết toán hợp đồng', 'Theo dự toán', 'Theo HĐ', 'Theo HĐ'],
-  ['Quyết toán công trình', 'Đơn giản', 'Quyết toán hoàn thành', 'Quyết toán dự án, có thể kiểm toán'],
-  ['Bảo hành, bàn giao', '6–12 tháng', '12 tháng', '12–24 tháng']
+  ['Đề xuất nhu cầu', 'Báo cáo đề xuất đầy đủ (sự cần thiết, quy mô, kinh phí, nguồn)'],
+  ['Chấp thuận chủ trương', 'VB chấp thuận của cấp có thẩm quyền + ý kiến cơ quan tài chính'],
+  ['Bố trí vốn', 'Dự toán NS năm + KH trung hạn'],
+  ['Duyệt dự toán chuẩn bị', 'CĐT duyệt (khảo sát, lập dự án)'],
+  ['KHLCNT gói tư vấn', '📢'],
+  ['Chọn tư vấn khảo sát, thiết kế', 'Chỉ định thầu nếu ≤ ~800tr, vượt thì chào hàng/đấu thầu 📢 TBMT'],
+  ['KQ chọn tư vấn', '📢'],
+  ['Nhiệm vụ khảo sát, thiết kế', 'CĐT duyệt'],
+  ['Khảo sát', 'Khảo sát đầy đủ'],
+  ['Lập hồ sơ', 'Dự án (BCNCKT) + TK cơ sở'],
+  ['Thẩm tra', 'Bắt buộc thẩm tra 📢'],
+  ['Thẩm định', 'Cơ quan chuyên môn XD (dự án)'],
+  ['Phê duyệt', 'Duyệt dự án'],
+  ['TK BVTC – dự toán', 'Lập, thẩm định, duyệt TK BVTC'],
+  ['Giấy phép xây dựng', 'Miễn nếu đủ điều kiện, nếu không phải xin'],
+  ['KHLCNT thi công + TVGS', '📢'],
+  ['Hình thức thi công', 'Đấu thầu rộng rãi qua mạng'],
+  ['Mời thầu, HSMT', '📢 TBMT + HSMT'],
+  ['Làm rõ, sửa HSMT', '📢 nếu có'],
+  ['Mở thầu, đánh giá', 'Mở thầu trên hệ thống, đánh giá'],
+  ['Thẩm định + duyệt KQLCNT', '📢'],
+  ['Ký hợp đồng', '📢'],
+  ['Giám sát', 'Thuê TVGS'],
+  ['Khởi công, thông báo', 'Thông báo khởi công tới cơ quan QLNN'],
+  ['Nghiệm thu công việc, giai đoạn', 'Đầy đủ + kiểm tra công tác nghiệm thu của CQNN'],
+  ['Nghiệm thu hoàn thành', 'CĐT + TVGS + nhà thầu + chấp thuận nghiệm thu của CQ chuyên môn'],
+  ['Quyết toán hợp đồng', 'Theo HĐ'],
+  ['Quyết toán công trình', 'Quyết toán dự án, có thể kiểm toán'],
+  ['Bảo hành, bàn giao', '12–24 tháng']
 ];
 const QT_LOAI = [
-  { ten: 'A. Dưới 500 triệu', tom: 'Chỉ lập dự toán, thủ trưởng đơn vị duyệt, chỉ định thầu rút gọn; đăng muasamcong 4 lần (KHLCNT + KQ cho tư vấn và thi công).' },
-  { ten: 'B. Từ 500 triệu đến 20 tỷ', tom: 'Lập BCKTKT, cơ quan chuyên môn XD thẩm định; gói thi công vượt hạn mức chỉ định thầu (~2 tỷ) phải chào hàng/đấu thầu, thêm đăng TBMT, HSMT.' },
-  { ten: 'C. Từ 20 tỷ', tom: 'Lập dự án (BCNCKT) + TK cơ sở, rồi TK BVTC (2 bước thiết kế); đấu thầu rộng rãi là mặc định, đăng đủ mọi mốc đấu thầu.' }
+  { tom: 'Chủ đầu tư tự lập dự toán, thủ trưởng đơn vị duyệt, chọn thẳng đơn vị thi công; không phải đăng muasamcong.' },
+  { tom: 'Không lập BCKTKT, không thẩm định; gói tư vấn không quá 100 triệu không phải đăng; gói thi công đăng muasamcong 5 bước.' },
+  { tom: 'Lập BCKTKT; nhiệm vụ, dự toán QLDA duyệt trước khảo sát; thẩm tra BCKTKT chỉ khi chủ đầu tư thuê; đăng muasamcong 12 bước.' },
+  { tom: 'Lập dự án (BCNCKT) + TK cơ sở, rồi TK BVTC (2 bước thiết kế); đấu thầu rộng rãi là mặc định, đăng đủ mọi mốc đấu thầu.' }
 ];
 const QT_MAU = { ten: 'Hồ sơ thiết kế chi thường xuyên (mẫu tờ trình đề xuất nhu cầu…)', nhom: 'Chi thường xuyên', link: 'https://drive.google.com/drive/folders/1XD8pe26srXHulSPlOO7M05cFfuh8HKhx', ghi_chu: 'Thư mục 2.3. HS THIẾT KẾ CHI TX (MẪU)' };
 // Khung muasamcong: mốc văn bản đăng công khai (KHLCNT, KQ chọn thầu, thông tin hợp đồng; KHLCNT thi công là dấu hiệu thiết kế đã duyệt, việc của CĐT nên xếp sau cùng, sau các mốc của KTC; riêng bộ QLDA giữ giữa).
@@ -2482,8 +2604,8 @@ const QT_MAU = { ten: 'Hồ sơ thiết kế chi thường xuyên (mẫu tờ tr
 const MSC = { kh: t => 'Kế hoạch lựa chọn nhà thầu ' + t + ' (đăng muasamcong)', kq: t => 'Chỉ định thầu ' + t + ' (đăng KQ muasamcong)', hd: t => 'Hợp đồng ' + t + ' (đăng thông tin HĐ muasamcong)', tc: 'KHLCNT thi công, giám sát (đăng muasamcong)' };
 const KHUNG_MSC = {
   'Chi thường xuyên dưới 100 triệu': ['Tờ trình đề xuất chủ trương, kinh phí', 'Phê duyệt chủ trương, dự kiến chi phí', 'Giao dự toán kinh phí', 'Khảo sát hiện trạng', 'Lập dự toán, bản vẽ sửa chữa', 'Phê duyệt dự toán', 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán', 'Chọn đơn vị thi công, hợp đồng'],
-  'Chi thường xuyên từ 100 đến dưới 500 triệu': ['Tờ trình đề xuất nhu cầu, thông báo giao nhiệm vụ', 'Phê duyệt chủ trương, dự kiến chi phí', 'Nhiệm vụ, dự toán tư vấn được duyệt', 'Kế hoạch lựa chọn nhà thầu tư vấn', 'Chỉ định thầu rút gọn tư vấn', 'Hợp đồng tư vấn', 'Khảo sát hiện trạng', 'Lập dự toán, bản vẽ sửa chữa', 'Thẩm tra dự toán', 'Phê duyệt dự toán', 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán', 'KHLCNT thi công, giám sát (đăng muasamcong)'],
-  'Chi thường xuyên từ 500 triệu đến 20 tỷ': ['Tờ trình đề xuất nhu cầu, báo cáo hiện trạng', 'Phê duyệt chủ trương, dự kiến chi phí', 'Bố trí kinh phí, duyệt dự toán chuẩn bị', 'Nhiệm vụ khảo sát, thiết kế', 'Kế hoạch lựa chọn nhà thầu tư vấn (đăng muasamcong)', 'Chỉ định thầu tư vấn (đăng KQ muasamcong)', 'Hợp đồng tư vấn (đăng thông tin HĐ muasamcong)', 'Khảo sát', 'Lập hồ sơ BCKTKT (thiết kế BVTC, dự toán)', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán', 'KHLCNT thi công, giám sát (đăng muasamcong)'],
+  'Chi thường xuyên từ 100 đến dưới 500 triệu': ['Tờ trình đề xuất nhu cầu, chủ trương', 'Phê duyệt chủ trương, dự kiến chi phí', 'Giao dự toán kinh phí', 'Nhiệm vụ, dự toán tư vấn được duyệt', 'Hợp đồng tư vấn', 'Khảo sát hiện trạng', 'Lập dự toán, bản vẽ sửa chữa', 'Thẩm tra dự toán', 'Phê duyệt dự toán', 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán', 'KHLCNT thi công, giám sát (đăng muasamcong)'],
+  'Chi thường xuyên từ 500 triệu đến 20 tỷ': ['Tờ trình đề xuất nhu cầu, thông báo giao nhiệm vụ', 'Phê duyệt chủ trương, dự kiến chi phí', 'Giao dự toán kinh phí', 'Nhiệm vụ, dự toán QLDA', 'Nhiệm vụ khảo sát, lập BCKTKT', 'Kế hoạch lựa chọn nhà thầu tư vấn (đăng muasamcong)', 'Chỉ định thầu tư vấn (đăng KQ muasamcong)', 'Hợp đồng tư vấn (đăng thông tin HĐ muasamcong)', 'Phương án kỹ thuật khảo sát được phê duyệt', 'Khảo sát', 'Lập hồ sơ BCKTKT (thiết kế BVTC, dự toán)', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán', 'KHLCNT thi công, giám sát (đăng muasamcong)'],
   'Chi thường xuyên từ 20 tỷ': ['Báo cáo đề xuất nhu cầu (sự cần thiết, quy mô, kinh phí, nguồn)', 'Phê duyệt chủ trương, ý kiến cơ quan tài chính', 'Bố trí kinh phí, duyệt dự toán chuẩn bị', 'Nhiệm vụ khảo sát, thiết kế', 'Kế hoạch lựa chọn nhà thầu tư vấn (đăng muasamcong)', 'Chỉ định thầu hoặc chào hàng tư vấn (đăng TBMT, KQ muasamcong)', 'Hợp đồng tư vấn (đăng thông tin HĐ muasamcong)', 'Khảo sát', 'Lập dự án (BCNCKT), thiết kế cơ sở', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', 'Lập TK BVTC - dự toán', 'TK BVTC - dự toán: thẩm tra, thẩm định, phê duyệt', 'Chốt hồ sơ', 'Bàn giao', 'Xuất hóa đơn', 'Thanh toán, quyết toán', 'KHLCNT thi công, giám sát (đăng muasamcong)'],
   'Chi thường xuyên': ['Nhận tuyến, chuẩn bị đầu tư', 'Chủ trương đầu tư', 'Nhiệm vụ khảo sát, lập BCKTKT,...', MSC.kh('tư vấn'), MSC.kq('tư vấn'), MSC.hd('tư vấn'), 'Khảo sát', 'Lập hồ sơ BCKTKT (thiết kế, dự toán)', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', 'Chốt hồ sơ, Xuất hóa đơn', 'Bàn giao', 'Thanh toán, quyết toán', MSC.tc],
   'Khảo sát, Lập báo cáo Kinh tế - Kỹ thuật': ['Nhận dự án, chuẩn bị đầu tư', 'Chủ trương đầu tư', 'Nhiệm vụ khảo sát, lập BCKT-KT,...', MSC.kh('tư vấn'), MSC.kq('tư vấn'), MSC.hd('tư vấn'), 'Khảo sát', 'Lập hồ sơ BCKT-KT', 'Thẩm tra', 'Thẩm định', 'Phê duyệt', 'Chốt hồ sơ, Xuất hóa đơn', 'Bàn giao', 'Thanh toán, quyết toán', MSC.tc],
@@ -2501,6 +2623,7 @@ const QT_KHOP = [
   [/de xuat nhu cau|to trinh/, ['Đề xuất nhu cầu'], 'Đơn vị sử dụng lập, KTC soạn giúp.'],
   [/chap thuan chu truong|phe duyet chu truong|^ chu truong/, ['Chấp thuận chủ trương'], 'Chi TX: văn bản chấp thuận; đầu tư công: QĐ chủ trương đầu tư.'],
   [/bo tri kinh phi/, ['Bố trí vốn', 'Duyệt dự toán chuẩn bị'], ''],
+  [/^ giao du toan/, [], 'Đã giao từ đầu năm thì bỏ qua mốc này.'],
   [/ke hoach lua chon nha thau/, ['KHLCNT gói tư vấn'], 'CĐT duyệt QĐ KHLCNT, đăng muasamcong trong 5 ngày làm việc. Có KHLCNT mới chỉ định thầu được.'],
   [/^ chi dinh thau|^ lua chon tu van/, ['Chọn tư vấn khảo sát, thiết kế', 'KQ chọn tư vấn'], 'CĐT gửi dự thảo HĐ, thương thảo, duyệt QĐ KQ lựa chọn nhà thầu, đăng KQLCNT muasamcong. App tự ghi theo thư muasamcong (khớp theo mã gói).'],
   [/^ hop dong/, [], 'Ký HĐ, CĐT đăng thông tin chủ yếu của HĐ lên muasamcong sau khi HĐ có hiệu lực. App tự ghi theo thư "đã đăng tải HĐ".'],
@@ -2515,12 +2638,22 @@ const QT_KHOP = [
   [/^ xuat hoa don|xuat hoa don $/, [], 'App tự ghi theo thư mục Hóa đơn đầu ra.'],
   [/^ thanh toan/, [], 'Chỉ xong khi tiền về.']
 ];
-const loaiCTX = l => { const k = kdQ(l); return /^ chi thuong xuyen (duoi 500|tu 100) /.test(k) ? 0 : /^ chi thuong xuyen (tu )?500 /.test(k) ? 1 : /^ chi thuong xuyen tu (15|20) /.test(k) ? 2 : -1; };
+const loaiCTX = l => { const k = kdQ(l); return /^ chi thuong xuyen duoi 100 /.test(k) ? 0 : /^ chi thuong xuyen (duoi 500|tu 100) /.test(k) ? 1 : /^ chi thuong xuyen (tu )?500 /.test(k) ? 2 : /^ chi thuong xuyen tu (15|20) /.test(k) ? 3 : -1; };
+/** Các bước trong bảng mẫu của một mốc; [] nếu bộ hoặc mốc không có trong bảng mẫu */
+const buocMoc = (loai, moc) => { const n = (KHUNG_MSC[loai] || []).indexOf(moc) + 1; return n && BUOC_CTX[loai] ? BUOC_CTX[loai].filter(b => b[0] === n) : []; };
+let BUOC_ID = 0;
+/** Dòng '6 bước · 3 bước đăng muasamcong', bấm mới mở danh sách bước (mo = mở sẵn) */
+function buocHien(bs, mo) {
+  const id = 'bc' + (++BUOC_ID), d = bs.filter(b => b[2]).length;
+  return `<a href="javascript:void 0" onclick="moVB(event,'${id}')">${bs.length} bước</a>${d ? ` · <span class="bc-do">${d} bước đăng muasamcong</span>` : ''}<div id="${id}" class="bc${mo ? '' : ' an'}">` +
+    bs.map(b => `${b[1] ? `<div class="bc-nhom">${esc(b[1])}</div>` : ''}<div class="bc-b"><span${b[2] ? ' class="bc-do"' : ''}>${b[2] ? '📢 ' : ''}${esc(b[3])}</span>${b[4] ? `<div><b>Hạn: ${esc(b[4])}</b></div>` : ''}<div>${esc(b[5])}</div><div class="bc-cc">${esc(b[6])}</div></div>`).join('') + '</div>';
+}
 /** Lời quy trình của một mốc (HTML), '' nếu không có */
-function qtMoc(loai, moc) {
+function qtMoc(loai, moc, mo) {
+  const bs = buocMoc(loai, moc); if (bs.length) return buocHien(bs, mo);
   const k = kdQ(moc.replace(/\s*\([^)]*muasamcong\)/i, '')), r = QT_KHOP.find(x => x[0].test(k)), i = loaiCTX(loai);
   if (!r) return '';
-  const ctx = i < 0 ? '' : r[1].map(t => QT_CTX.find(q => q[0] === t)).filter(Boolean).map(q => q[0] + ': ' + q[i + 1]).join('; ');
+  const ctx = i < 3 ? '' : r[1].map(t => QT_CTX.find(q => q[0] === t)).filter(Boolean).map(q => q[0] + ': ' + q[1]).join('; ');
   const s = [ctx, r[2]].filter(Boolean).join('. ').replace(/\.\./g, '.');
   return s ? mscHien(s) + (i >= 0 && r[1][0] === 'Đề xuất nhu cầu' ? ` <a href="${QT_MAU.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Mẫu tờ trình</a>` : '') : '';
 }
@@ -2536,7 +2669,11 @@ const VB_CAN = [   // văn bản một mốc cần có: [mẫu tên mốc, [[lo�
   [/Kế hoạch lựa chọn nhà thầu|KHLCNT/i, [['QĐ', 'QĐ phê duyệt KHLCNT']]],
   [/Chỉ định thầu|^Lựa chọn/i, [['QĐ', 'QĐ phê duyệt KQLCNT']]],
   [/hợp đồng/i, [['HĐ', 'Hợp đồng']]],
+  [/^Tờ trình/i, [['TTr', 'Tờ trình']]],
   [/Chủ trương/i, [['QĐ', 'QĐ phê duyệt chủ trương đầu tư']]],
+  [/^Nhiệm vụ, dự toán/i, [['QĐ', 'QĐ phê duyệt nhiệm vụ, dự toán']]],
+  [/^Giao dự toán/i, [['QĐ', 'QĐ giao dự toán kinh phí']]],
+  [/^Phương án kỹ thuật/i, [['QĐ', 'QĐ phê duyệt phương án kỹ thuật khảo sát']]],
   [/^Nhiệm vụ/i, [['QĐ', 'QĐ phê duyệt nhiệm vụ, dự toán khảo sát']]],
   [/Văn bản ý kiến thẩm tra|^Ý kiến/i, [['VB', 'Văn bản ý kiến']]],
   [/^Thẩm tra$|Báo cáo kết quả thẩm tra/i, [['BC', 'Báo cáo kết quả thẩm tra']]],
@@ -2547,8 +2684,7 @@ const VB_CAN = [   // văn bản một mốc cần có: [mẫu tên mốc, [[lo�
   [/^Hồ sơ cấp phép|^Hồ sơ chấp thuận/i, [['Đơn', 'Đơn đề nghị']]],
   [/Nghiệm thu/i, [['BB', 'Biên bản nghiệm thu']]],
   [/^Bàn giao/i, [['BB', 'Biên bản bàn giao']]],
-  [/Báo giá/i, [['Báo giá', 'Báo giá']]],
-  [/^Tờ trình/i, [['TTr', 'Tờ trình']]]
+  [/Báo giá/i, [['Báo giá', 'Báo giá']]]
 ];
 function dsVB(m) {   // { vb: [{loai, dong}] đã có, can: [tên] chưa có, con: ghi chú còn lại }
   const r = { vb: [], can: [], con: '' }, n2 = x => ('0' + x).slice(-2);
@@ -2625,7 +2761,7 @@ TRANG['#/cai-dat'] = async nd => {
   <div class="the"><h3>Cài app lên máy</h3><p class="nho" style="margin:0">Điện thoại: mở trang này bằng Chrome (Android) hoặc Safari (iPhone) → menu → <b>Thêm vào màn hình chính</b>. Máy tính: Chrome → biểu tượng cài đặt trên thanh địa chỉ.</p></div>
   <div class="the"><h3>Tài khoản</h3><p class="nho" style="margin-top:-6px">Đăng xuất sẽ xóa số liệu đang lưu sẵn trên máy này. Dùng khi cho mượn máy hoặc đổi máy.</p><button class="nut phu" id="nutDX2">Đăng xuất</button></div>
   <div class="the"><h3>Tình trạng hệ thống</h3><p class="nho" style="margin-top:-6px">Thời gian tải, số người dùng, lỗi và kiến nghị nâng cấp.</p><a class="nut phu" href="#/he-thong" style="text-decoration:none">Mở trang Hệ thống</a></div>
-  <div class="the nho">Giao diện phiên bản 0.7.57 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
+  <div class="the nho">Giao diện phiên bản 0.7.60 · máy xử lý phiên bản ${esc(ME.phien_ban || '?')}</div>`;
   $('#nutDX2').onclick = dangXuat;
   $('#nutDB').onclick = async () => { $('#nutDB').disabled = true; bao('Đang đọc…', 60000); try { bao(await goi('dongBoNgay')); } finally { $('#nutDB').disabled = false; } };
 };
